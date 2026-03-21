@@ -1,0 +1,10 @@
+[project]
+name = "clif-amsterdamumcdb"
+version = "0.1.0"
+description = "ELT pipeline to convert AmsterdamUMCdb v1.0.2 to CLIF v2.1 format"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "polars>=1.39.3",
+    "pyyaml>=6.0",
+]

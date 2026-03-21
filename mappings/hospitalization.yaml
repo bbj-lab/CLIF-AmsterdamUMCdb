@@ -1,0 +1,216 @@
+# Source: AmsterdamUMCdb v1.0.2 legacy, table: admissions
+# Reference: ref/AmsterdamUMCdb/tables/admissions.ipynb
+# IDs: admissionid (unique per ICU/MCU admission), patientid (unique per patient)
+# Destination codes: from legacy dictionary itemid=10472 (Ontslagbestemming)
+#   Source: ref/AmsterdamUMCdb/amsterdamumcdb/dictionary/legacy/dictionary.csv
+# Origin values: admissions.origin (Dutch department names)
+# Urgency: admissions.urgency (0=planned, 1=unplanned)
+
+clif_table: "hospitalization"
+clif_version: "2.1"
+description: >
+  Maps AmsterdamUMCdb admissions.csv to CLIF hospitalization table.
+  One row per ICU admission.
+
+source:
+  table: "admissions.csv"
+
+ids:
+  hospitalization_id:
+    source_column: "admissionid"  # admissions.admissionid — unique ICU admission ID
+    dtype: "str"
+  patient_id:
+    source_column: "patientid"    # admissions.patientid — unique patient ID
+    dtype: "str"
+
+columns:
+  admission_dttm:
+    # Source: admissions.admittedat — ms since first admission (global timeline)
+    source_column: "admittedat"
+    transform: "timestamp_convert"
+
+  discharge_dttm:
+    # Source: admissions.dischargedat — ms since first admission (global timeline)
+    source_column: "dischargedat"
+    transform: "timestamp_convert"
+
+  age:
+    # Source: admissions.agegroup — age at admission in years, binned ranges
+    # Values: "18-39", "40-49", "50-59", "60-69", "70-79", "80+"
+    source_column: "agegroup"
+    transform: "range_extract"
+    range_config_key: "age"
+
+  admission_type_category:
+    # Derived from admissions.urgency + admissions.origin (see derivation_rules below)
+    transform: "derived"
+    derived_from: ["urgency", "origin"]
+    derivation_logic: "admission_type_from_urgency_origin"
+
+  discharge_category:
+    # Source: admissions.destination — discharge destination code or "Overleden" (deceased)
+    # Codes are valueid from legacy dictionary itemid=10472 (Ontslagbestemming = discharge destination)
+    # Reference: ref/AmsterdamUMCdb/amsterdamumcdb/dictionary/legacy/dictionary.csv
+    source_column: "destination"
+    transform: "value_map"
+    value_map:
+      # Deceased
+      "Overleden": "Expired"               # Overleden = Deceased
+      "6": "Expired"                        # Mortuarium met obductie = Mortuary with autopsy
+      "7": "Expired"                        # Mortuarium zonder obductie = Mortuary without autopsy
+
+      # Home
+      "5": "Home"                           # Huis = Home
+
+      # Other hospital transfers
+      "2": "Acute Care Hospital"            # Afdeling ander ziekenhuis = Ward at another hospital
+      "4": "Acute Care Hospital"            # CCU/ICU ander ziekenhuis = ICU at another hospital
+
+      # Unknown / Other
+      "1": "Missing"                        # .Vul in = Fill in (not specified)
+      "3": "Other"                          # Anders = Other
+
+      # VU ICU departments (intra-hospital ICU-to-ICU transfer)
+      "8": "Other"                          # ICVC = IC Vrouwenkliniek (Women's Clinic ICU)
+      "9": "Other"                          # ICAR = IC Cardiology
+      "10": "Other"                         # ICVI = IC Cardiac Surgery
+      "12": "Other"                         # INEO = IC Neonatology
+      "13": "Other"                         # ISNY = IC Nephrology
+
+      # VU step-down / surgical wards
+      "14": "Other"                         # SCAR = Surgical Cardiology ward
+      "15": "Other"                         # SCCH = Surgical Cardiothoracic ward
+      "16": "Other"                         # MICV = Medical ICU overflow/stepdown ward
+      "17": "Other"                         # SNCH = Surgical Neurosurgery ward
+
+      # VU general wards (Verpleegafdeling = nursing ward)
+      "18": "Other"                         # VCAR = Cardiology ward
+      "19": "Other"                         # VCCH = Cardiothoracic Surgery ward
+      "20": "Other"                         # VEKV = Short-stay ward
+      "21": "Other"                         # VGAS = Gastroenterology ward
+      "22": "Other"                         # VGYN = Gynecology ward
+      "23": "Other"                         # VHEM = Hematology ward
+      "25": "Other"                         # VHON = Hematology/Oncology ward
+      "26": "Other"                         # VINW = Internal Medicine ward
+      "27": "Other"                         # VKCH = Pediatric Surgery ward
+      "29": "Other"                         # VKNO = ENT (Ear, Nose, Throat) ward
+      "31": "Other"                         # VLON = Pulmonology ward
+      "32": "Other"                         # VNCH = Neurosurgery ward
+      "33": "Other"                         # VNEU = Neurology ward
+      "35": "Other"                         # VOBS = Obstetrics ward
+      "36": "Other"                         # VONI = Oncology ward
+      "37": "Other"                         # VOOG = Ophthalmology ward
+      "38": "Other"                         # VORT = Orthopedics ward
+      "40": "Other"                         # VTRA = Traumatology ward
+      "41": "Other"                         # VVAT = Vascular Surgery ward
+      "42": "Other"                         # VVER = Nursing ward
+      "44": "Other"                         # DUHP = (unknown department)
+      "45": "Other"                         # VNCO = Neurosurgery/Oncology ward
+      "46": "Other"                         # VIG1 = General ward 1
+      "47": "Other"                         # VIG2 = General ward 2
+      "48": "Other"                         # VTRF = Transfer ward
+      "49": "Other"                         # VKKB_ = Pediatrics ward B
+      "50": "Other"                         # VKKC = Pediatrics ward C
+
+      # Psychiatric
+      "51": "Psychiatric Hospital"          # VMPU = Medical Psychiatry Unit
+    default: "Other"
+    name_map:
+      "Overleden": "Overleden"
+      "1": ".Vul in"
+      "2": "Afdeling ander ziekenhuis"
+      "3": "Anders"
+      "4": "CCU/ICU ander ziekenhuis"
+      "5": "Huis"
+      "6": "Mortuarium met obductie"
+      "7": "Mortuarium zonder obductie"
+      "8": "VU afdeling ICVC"
+      "9": "VU afdeling ICAR"
+      "10": "VU afdeling ICVI"
+      "12": "VU afdeling INEO"
+      "13": "VU afdeling ISNY"
+      "14": "VU afdeling SCAR"
+      "15": "VU afdeling SCCH"
+      "16": "VU afdeling MICV"
+      "17": "VU afdeling SNCH"
+      "18": "VU afdeling VCAR"
+      "19": "VU afdeling VCCH"
+      "20": "VU afdeling VEKV"
+      "21": "VU afdeling VGAS"
+      "22": "VU afdeling VGYN"
+      "23": "VU afdeling VHEM"
+      "25": "VU afdeling VHON"
+      "26": "VU afdeling VINW"
+      "27": "VU afdeling VKCH"
+      "29": "VU afdeling VKNO"
+      "31": "VU afdeling VLON"
+      "32": "VU afdeling VNCH"
+      "33": "VU afdeling VNEU"
+      "35": "VU afdeling VOBS"
+      "36": "VU afdeling VONI"
+      "37": "VU afdeling VOOG"
+      "38": "VU afdeling VORT"
+      "40": "VU afdeling VTRA"
+      "41": "VU afdeling VVAT"
+      "42": "VU afdeling VVER"
+      "44": "VU afdeling DUHP"
+      "45": "VU afdeling VNCO"
+      "46": "VU afdeling VIG1"
+      "47": "VU afdeling VIG2"
+      "48": "VU afdeling VTRF"
+      "49": "VU afdeling VKKB_"
+      "50": "VU afdeling VKKC"
+      "51": "VU afdeling VMPU"
+    name_default: ""
+
+# Derivation rules for admission_type_category
+# Source columns: admissions.urgency (0=planned/gepland, 1=unplanned/ongepland)
+#                 admissions.origin (Dutch department name, where patient came from)
+# Origin values and English translations:
+#   "" (empty)                                             = Not recorded (61% of admissions)
+#   "Verpleegafdeling zelfde ziekenhuis"                   = Nursing ward, same hospital
+#   "Eerste Hulp afdeling zelfde ziekenhuis"               = Emergency Department, same hospital
+#   "CCU/IC zelfde ziekenhuis"                             = CCU/ICU, same hospital
+#   "CCU/IC ander ziekenhuis"                              = CCU/ICU, other hospital
+#   "Recovery zelfde ziekenhuis (alleen bij niet geplande IC-opname)" = Recovery room, same hospital (unplanned ICU only)
+#   "Special/Medium care zelfde ziekenhuis"                = Stepdown/medium care, same hospital
+#   "Eerste Hulp afdeling ander ziekenhuis"                = Emergency Department, other hospital
+#   "Verpleegafdeling ander ziekenhuis"                    = Nursing ward, other hospital
+#   "Huis"                                                 = Home
+#   "Anders"                                               = Other
+#   "Special/Medium care ander ziekenhuis"                 = Stepdown/medium care, other hospital
+#   "Recovery ander ziekenhuis"                            = Recovery room, other hospital
+#   "Andere locatie zelfde ziekenhuis, transport per ambulance" = Other location same hospital, by ambulance
+#   "Operatiekamer vanaf verpleegafdeling zelfde ziekenhuis" = OR from nursing ward, same hospital
+#   "Operatiekamer vanaf Eerste Hulp afdeling zelfde ziekenhuis" = OR from ED, same hospital
+# Rules applied in priority order; first match wins.
+derivation_rules:
+  admission_type_from_urgency_origin:
+    description: >
+      Derives admission_type_category from urgency (0=planned, 1=unplanned)
+      and origin (Dutch department name).
+    rules:
+      - condition: { urgency: 1, origin_contains: "Eerste Hulp" }          # Unplanned + ED (any hospital)
+        result: "ed"
+      - condition: { urgency: 1, origin_contains: "ander ziekenhuis", origin_not_contains: "Eerste Hulp" }  # Unplanned + other hospital (non-ED)
+        result: "osh"
+      - condition: { urgency: 1, origin_contains: "zelfde ziekenhuis", origin_not_contains: "Eerste Hulp" } # Unplanned + same hospital (non-ED)
+        result: "direct"
+      - condition: { urgency: 1, origin_equals: "Huis" }                   # Unplanned + from home
+        result: "ed"
+      - condition: { urgency: 1, origin_is_empty: true }                   # Unplanned + not recorded
+        result: "ed"
+      - condition: { urgency: 1 }                                          # Unplanned + anything else (e.g., "Anders")
+        result: "other"
+      - condition: { urgency: 0, origin_contains: "zelfde ziekenhuis" }    # Planned + same hospital
+        result: "direct"
+      - condition: { urgency: 0, origin_contains: "ander ziekenhuis" }     # Planned + other hospital
+        result: "osh"
+      - condition: { urgency: 0, origin_equals: "Huis" }                   # Planned + from home
+        result: "elective"
+      - condition: { urgency: 0, origin_is_empty: true }                   # Planned + not recorded
+        result: "elective"
+      - condition: { urgency: 0 }                                          # Planned + anything else
+        result: "other"
+      - condition: {}                                                      # Catchall
+        result: "other"

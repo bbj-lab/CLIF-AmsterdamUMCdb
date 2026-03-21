@@ -1,0 +1,57 @@
+# Source: AmsterdamUMCdb v1.0.2 legacy, table: admissions
+# Reference: ref/AmsterdamUMCdb/tables/admissions.ipynb
+# Note: Only admission-level weight/height ranges. Future phases will add
+#       actual vitals from numericitems (itemid-based measurements).
+
+clif_table: "vitals"
+clif_version: "2.1"
+description: >
+  Maps AmsterdamUMCdb admissions.csv weight/height ranges to CLIF vitals table.
+  Creates weight_kg and height_cm rows from admission-level range data.
+  Future phases will add actual vitals from numericitems.
+
+source:
+  table: "admissions.csv"
+
+ids:
+  hospitalization_id:
+    source_column: "admissionid"  # admissions.admissionid — unique ICU admission ID
+    dtype: "str"
+  patient_id:
+    source_column: "patientid"    # admissions.patientid — unique patient ID
+    dtype: "str"
+
+columns:
+  recorded_dttm:
+    # Source: admissions.admittedat — ms since first admission (global timeline)
+    source_column: "admittedat"
+    transform: "timestamp_convert"
+
+# Weight/height unpivot config
+# Each entry creates rows with vital_category + vital_value from a range column.
+unpivot:
+  - vital_category: "weight_kg"
+    # Source: admissions.weightgroup — weight at admission in kg, binned ranges
+    # Values: "59-", "60-69", "70-79", "80-89", "90-99", "100-109", "110+"
+    value_column: "weightgroup"
+    range_config_key: "weight"
+    # Source: admissions.weightsource — method used to determine weight
+    source_column: "weightsource"
+    source_value_map:
+      "Gemeten": "measured"        # Gemeten = Measured (scale)
+      "Geschat": "estimated"       # Geschat = Estimated (clinical guess)
+      "Anamnestisch": "reported"   # Anamnestisch = Reported by patient/family
+    source_default: "unknown"
+
+  - vital_category: "height_cm"
+    # Source: admissions.heightgroup — height of patient in cm, binned ranges
+    # Values: "159-", "160-169", "170-179", "180-189", "190+"
+    value_column: "heightgroup"
+    range_config_key: "height"
+    # Source: admissions.heightsource — method used to determine height
+    source_column: "heightsource"
+    source_value_map:
+      "Gemeten": "measured"        # Gemeten = Measured
+      "Geschat": "estimated"       # Geschat = Estimated
+      "Anamnestisch": "reported"   # Anamnestisch = Reported by patient/family
+    source_default: "unknown"

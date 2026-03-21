@@ -1,0 +1,50 @@
+# Source: AmsterdamUMCdb v1.0.2 legacy, table: admissions
+# Reference: ref/AmsterdamUMCdb/tables/admissions.ipynb
+# IDs: patientid (unique patient identifier across all admissions)
+
+clif_table: "patient"
+clif_version: "2.1"
+description: >
+  Maps AmsterdamUMCdb admissions.csv to CLIF patient table.
+  One row per unique patient (admissioncount=1).
+
+source:
+  table: "admissions.csv"
+
+aggregation:
+  group_by: "patientid"
+  strategy: "first_admission"  # filter admissioncount == 1
+
+ids:
+  patient_id:
+    source_column: "patientid"  # admissions.patientid — unique patient ID
+    dtype: "str"
+
+columns:
+  sex_category:
+    # Source: admissions.gender (Dutch: "Man"=Male, "Vrouw"=Female, ""=not recorded)
+    source_column: "gender"
+    transform: "value_map"
+    value_map:
+      "Man": "Male"       # Man = Male
+      "Vrouw": "Female"   # Vrouw = Female
+      "": "Unknown"       # empty = not recorded
+    default: "Unknown"
+
+  race_category:
+    # Not collected in AmsterdamUMCdb (Dutch single-center hospital)
+    source_column: null
+    transform: "constant"
+    constant_value: "Unknown"
+
+  ethnicity_category:
+    # Not collected in AmsterdamUMCdb
+    source_column: null
+    transform: "constant"
+    constant_value: "Unknown"
+
+  language_category:
+    # Not collected in AmsterdamUMCdb
+    source_column: null
+    transform: "constant"
+    constant_value: "Unknown"

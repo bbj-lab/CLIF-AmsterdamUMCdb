@@ -1,0 +1,20 @@
+# Data (not committed - must be obtained separately)
+AmesDB/
+output/
+*.parquet
+*.zip
+
+# Reference repos (local clones for documentation)
+ref/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# OS
+.DS_Store
+
+# OpenCLIF (if present)
+OpenCLIF/

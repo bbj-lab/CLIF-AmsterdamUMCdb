@@ -1,0 +1,50 @@
+import logging
+
+from clif_etl.config import PipelineConfig
+from clif_etl.mapping import load_mapping
+from clif_etl.transformers.adt import AdtTransformer
+from clif_etl.transformers.hospitalization import HospitalizationTransformer
+from clif_etl.transformers.patient import PatientTransformer
+from clif_etl.transformers.vitals import VitalsTransformer
+
+logger = logging.getLogger(__name__)
+
+TRANSFORMER_REGISTRY = {
+    "patient": PatientTransformer,
+    "hospitalization": HospitalizationTransformer,
+    "adt": AdtTransformer,
+    "vitals": VitalsTransformer,
+}
+
+
+def run_pipeline(config: PipelineConfig, dry_run: bool = False) -> None:
+    enabled = [t for t, on in config.clif_tables.items() if on]
+    logger.info("Enabled CLIF tables: %s", enabled)
+
+    for table_name in enabled:
+        if table_name not in TRANSFORMER_REGISTRY:
+            logger.warning("No transformer for '%s', skipping.", table_name)
+            continue
+
+        logger.info("--- Processing: %s ---", table_name)
+
+        mapping_path = config.mappings_path / f"{table_name}.yaml"
+        if not mapping_path.exists():
+            logger.error("Mapping file not found: %s", mapping_path)
+            continue
+
+        mapping = load_mapping(mapping_path)
+
+        if dry_run:
+            logger.info("[DRY RUN] Mapping validated for %s", table_name)
+            continue
+
+        transformer = TRANSFORMER_REGISTRY[table_name](config, mapping)
+        lf = transformer.transform()
+        df = lf.collect(streaming=True)
+
+        logger.info("  Rows: %d, Columns: %d", df.height, df.width)
+        transformer.write_output(df, table_name)
+        logger.info("  Written: %s", config.output_path / f"clif_{table_name}.parquet")
+
+    logger.info("Pipeline complete.")
