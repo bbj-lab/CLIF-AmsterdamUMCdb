@@ -1,4 +1,4 @@
-# CLAUDE.md - Project Guide
+# Project Guide
 
 ## Overview
 ELT pipeline converting AmsterdamUMCdb v1.0.2 (legacy CSV) into CLIF v2.1 format using pure Polars.

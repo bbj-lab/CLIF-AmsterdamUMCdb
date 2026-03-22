@@ -35,9 +35,9 @@ def build_range_expr(col_name: str, config: RangeConfig) -> pl.Expr:
             pl.when(is_standard)
             .then((low_standard + high_standard) / 2.0)
             .when(is_open_high)
-            .then(low_open_high + config.open_high_add)
+            .then(low_open_high)
             .when(is_open_low)
-            .then(high_open_low - config.open_low_subtract)
+            .then(high_open_low)
             .otherwise(pl.lit(None, dtype=pl.Float64))
         )
     elif config.strategy == "lower_bound":
