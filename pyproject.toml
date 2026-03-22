@@ -5,6 +5,8 @@ description = "ELT pipeline to convert AmsterdamUMCdb v1.0.2 to CLIF v2.1 format
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "pandas>=3.0.1",
     "polars>=1.39.3",
+    "pyarrow>=23.0.1",
     "pyyaml>=6.0",
 ]

@@ -10,7 +10,7 @@ clif_tables:
   hospitalization: 1
   adt: 1
   vitals: 1
-  labs: 0
+  labs: 1
   respiratory_support: 0
   medication_admin_continuous: 0
   patient_assessments: 0

@@ -19,15 +19,30 @@ def generate_summary(df: pl.DataFrame) -> pl.DataFrame:
     # ── Overview row ──
     rows.append(_row("_overview", "total_rows", count=total))
 
-    # ── Detect paired category+value columns ──
-    # e.g. vital_category + vital_value → group numeric stats by category
-    paired: dict[str, str] = {}  # value_col → category_col
+    # ── Detect paired numeric+category columns ──
+    # e.g. vital_value + vital_category → group numeric stats by category
+    # Also detect *_value_numeric → *_category, *_name, reference_unit
+    paired: dict[str, list[str]] = {}  # numeric_col → [grouping_cols]
+    skip_string: set[str] = set()  # string cols to skip (redundant text of numeric)
     for col in df.columns:
-        if col.endswith("_value"):
+        prefix = None
+        if col.endswith("_value_numeric"):
+            prefix = col.removesuffix("_value_numeric")
+            # Skip the string _value sibling (e.g. lab_value)
+            str_sibling = f"{prefix}_value"
+            if str_sibling in df.columns:
+                skip_string.add(str_sibling)
+        elif col.endswith("_value"):
             prefix = col.removesuffix("_value")
-            cat_col = f"{prefix}_category"
-            if cat_col in df.columns:
-                paired[col] = cat_col
+        if prefix is None:
+            continue
+        # Collect all related grouping columns
+        group_cols = []
+        for candidate in [f"{prefix}_category", f"{prefix}_name", "reference_unit", "meas_site_name"]:
+            if candidate in df.columns:
+                group_cols.append(candidate)
+        if group_cols:
+            paired[col] = group_cols
 
     # ── Per-column summaries ──
     for col in df.columns:
@@ -47,10 +62,10 @@ def generate_summary(df: pl.DataFrame) -> pl.DataFrame:
         elif dtype in (pl.Float64, pl.Float32, pl.Int64, pl.Int32, pl.Int16, pl.Int8,
                         pl.UInt64, pl.UInt32, pl.UInt16, pl.UInt8):
             if col in paired:
-                # Grouped numeric stats by paired category
-                cat_col = paired[col]
+                # Grouped numeric stats by all related columns
+                group_cols = paired[col]
                 grouped = (
-                    df.group_by(cat_col)
+                    df.group_by(group_cols)
                     .agg(
                         pl.col(col).count().alias("_count"),
                         pl.col(col).min().alias("_min"),
@@ -62,7 +77,8 @@ def generate_summary(df: pl.DataFrame) -> pl.DataFrame:
                     .sort("_count", descending=True)
                 )
                 for r in grouped.iter_rows(named=True):
-                    label = f"{col} ({r[cat_col]})"
+                    group_label = " | ".join(str(r[c]) for c in group_cols)
+                    label = f"{col} ({group_label})"
                     rows.append(
                         _row(
                             label, "",
@@ -90,6 +106,8 @@ def generate_summary(df: pl.DataFrame) -> pl.DataFrame:
                 )
 
         elif dtype == pl.Utf8 or dtype == pl.String:
+            if col in skip_string:
+                continue
             # String column → value counts (all unique values)
             vc = df[col].value_counts().sort("count", descending=True)
             for r in vc.iter_rows():
@@ -97,7 +115,20 @@ def generate_summary(df: pl.DataFrame) -> pl.DataFrame:
                 pct = round(cnt / total * 100, 2) if total else 0
                 rows.append(_row(col, str(val) if val is not None else "null", count=cnt, pct=pct))
 
-    return pl.DataFrame(rows)
+    return pl.DataFrame(
+        rows,
+        schema={
+            "column": pl.Utf8,
+            "value": pl.Utf8,
+            "count": pl.Int64,
+            "pct": pl.Float64,
+            "min": pl.Utf8,
+            "max": pl.Utf8,
+            "mean": pl.Utf8,
+            "median": pl.Utf8,
+            "std": pl.Utf8,
+        },
+    )
 
 
 def _row(

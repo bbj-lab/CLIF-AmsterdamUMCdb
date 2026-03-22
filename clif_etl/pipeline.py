@@ -5,6 +5,7 @@ from clif_etl.mapping import load_mapping
 from clif_etl.summary import generate_summary
 from clif_etl.transformers.adt import AdtTransformer
 from clif_etl.transformers.hospitalization import HospitalizationTransformer
+from clif_etl.transformers.labs import LabsTransformer
 from clif_etl.transformers.patient import PatientTransformer
 from clif_etl.transformers.vitals import VitalsTransformer
 
@@ -15,6 +16,7 @@ TRANSFORMER_REGISTRY = {
     "hospitalization": HospitalizationTransformer,
     "adt": AdtTransformer,
     "vitals": VitalsTransformer,
+    "labs": LabsTransformer,
 }
 
 
