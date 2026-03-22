@@ -1,6 +1,6 @@
 amsterdam_version: "1.0.2"
 clif_version: "2.1"
-input_path: "./AmesDB"
+input_path: "/home/vchaudha/AmsterdamUMCdb_files"
 output_path: "./output"
 mappings_path: "./mappings"
 output_format: "parquet"

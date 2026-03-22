@@ -2,6 +2,7 @@ import logging
 
 from clif_etl.config import PipelineConfig
 from clif_etl.mapping import load_mapping
+from clif_etl.summary import generate_summary
 from clif_etl.transformers.adt import AdtTransformer
 from clif_etl.transformers.hospitalization import HospitalizationTransformer
 from clif_etl.transformers.patient import PatientTransformer
@@ -46,5 +47,10 @@ def run_pipeline(config: PipelineConfig, dry_run: bool = False) -> None:
         logger.info("  Rows: %d, Columns: %d", df.height, df.width)
         transformer.write_output(df, table_name)
         logger.info("  Written: %s", config.output_path / f"clif_{table_name}.parquet")
+
+        summary = generate_summary(df)
+        summary_path = config.output_path / f"clif_{table_name}_summary.csv"
+        summary.write_csv(summary_path)
+        logger.info("  Summary: %s (%d rows)", summary_path, summary.height)
 
     logger.info("Pipeline complete.")
