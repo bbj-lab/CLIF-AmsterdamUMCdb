@@ -1,0 +1,152 @@
+clif_table: "hospital_diagnosis"
+clif_version: "2.1"
+description: >
+  Maps AmsterdamUMCdb listitems.csv APACHE/Legacy diagnosis entries to CLIF hospital_diagnosis.
+  No ICD codes available; uses custom AMSTERDAM_APACHE format with itemid-valueid as diagnosis_code.
+  Priority: NICE APACHE IV > NICE APACHE II > APACHE IV > APACHE II > Legacy ICU > Legacy MCU.
+
+source:
+  table: "listitems.csv"
+
+ids:
+  hospitalization_id:
+    source_column: "admissionid"
+    dtype: "str"
+
+columns:
+  diagnosis_code:
+    source_column: null
+    transform: "derived"
+    derivation_logic: "itemid_valueid_composite"
+  diagnosis_code_format:
+    source_column: null
+    transform: "constant"
+    constant_value: "AMSTERDAM_APACHE"
+  diagnosis_primary:
+    source_column: null
+    transform: "derived"
+    derivation_logic: "priority_rank_equals_one"
+  poa_present:
+    source_column: null
+    transform: "constant"
+    constant_value: 1
+
+# Diagnosis item configuration — Level 2 (specific diagnoses) from ref SQL
+diagnosis_items:
+  source_table: "listitems.csv"
+
+  level2_itemids:
+    # ── Legacy ICU (D_*) ──
+    # Thoraxchirurgie
+    - 13116  # D_Thoraxchirurgie_CABG en Klepchirurgie
+    - 13117  # D_Thoraxchirurgie_Cardio anders
+    - 13118  # D_Thoraxchirurgie_Aorta chirurgie
+    - 13119  # D_Thoraxchirurgie_Pulmonale chirurgie
+    # Algemene chirurgie
+    - 13141  # D_Algemene chirurgie_Algemeen
+    - 13121  # D_Algemene chirurgie_Buikchirurgie
+    - 13123  # D_Algemene chirurgie_Endocrinologische chirurgie
+    - 13145  # D_Algemene chirurgie_KNO/Overige
+    - 13125  # D_Algemene chirurgie_Orthopedische chirurgie
+    - 13122  # D_Algemene chirurgie_Transplantatie chirurgie
+    - 13124  # D_Algemene chirurgie_Trauma
+    - 13126  # D_Algemene chirurgie_Urogenitaal
+    - 13120  # D_Algemene chirurgie_Vaatchirurgie
+    # Neurochirurgie
+    - 13128  # D_Neurochirurgie_Vasculair chirurgisch
+    - 13129  # D_Neurochirurgie_Tumor chirurgie
+    - 13130  # D_Neurochirurgie_Overige
+    # Interne Geneeskunde
+    - 13133  # D_Interne Geneeskunde_Cardiovasculair
+    - 13134  # D_Interne Geneeskunde_Pulmonaal
+    - 13135  # D_Interne Geneeskunde_Abdominaal
+    - 13136  # D_Interne Geneeskunde_Infectieziekten
+    - 13137  # D_Interne Geneeskunde_Metabool
+    - 13138  # D_Interne Geneeskunde_Renaal
+    - 13139  # D_Interne Geneeskunde_Hematologisch
+    - 13140  # D_Interne Geneeskunde_Overige
+    # Neurologie
+    - 13131  # D_Neurologie_Vasculair neurologisch
+    - 13132  # D_Neurologie_Overige
+    # Other
+    - 13127  # D_KNO/Overige
+
+    # ── Legacy MCU (DMC_*) ──
+    # Thoraxchirurgie
+    - 16671  # DMC_Thoraxchirurgie_CABG en Klepchirurgie
+    - 16672  # DMC_Thoraxchirurgie_Cardio anders
+    - 16670  # DMC_Thoraxchirurgie_Aorta chirurgie
+    - 16673  # DMC_Thoraxchirurgie_Pulmonale chirurgie
+    # Algemene chirurgie
+    - 16642  # DMC_Algemene chirurgie_Algemeen
+    - 16643  # DMC_Algemene chirurgie_Buikchirurgie
+    - 16644  # DMC_Algemene chirurgie_Endocrinologische chirurgie
+    - 16645  # DMC_Algemene chirurgie_KNO/Overige
+    - 16646  # DMC_Algemene chirurgie_Orthopedische chirurgie
+    - 16647  # DMC_Algemene chirurgie_Transplantatie chirurgie
+    - 16648  # DMC_Algemene chirurgie_Trauma
+    - 16649  # DMC_Algemene chirurgie_Urogenitaal
+    - 16650  # DMC_Algemene chirurgie_Vaatchirurgie
+    # Neurochirurgie
+    - 16661  # DMC_Neurochirurgie_Vasculair chirurgisch
+    - 16660  # DMC_Neurochirurgie_Tumor chirurgie
+    - 16662  # DMC_Neurochirurgie_Overige
+    # Interne Geneeskunde
+    - 16653  # DMC_Interne Geneeskunde_Cardiovasculair
+    - 16658  # DMC_Interne Geneeskunde_Pulmonaal
+    - 16652  # DMC_Interne Geneeskunde_Abdominaal
+    - 16655  # DMC_Interne Geneeskunde_Infectieziekten
+    - 16656  # DMC_Interne Geneeskunde_Metabool
+    - 16659  # DMC_Interne Geneeskunde_Renaal
+    - 16654  # DMC_Interne Geneeskunde_Hematologisch
+    - 16657  # DMC_Interne Geneeskunde_Overige
+    # Neurologie
+    - 16664  # DMC_Neurologie_Vasculair neurologisch
+    - 16663  # DMC_Neurologie_Overige
+
+    # ── APACHE II ──
+    - 18589  # Apache II Non-Operatief Cardiovasculair
+    - 18590  # Apache II Non-Operatief Gastro-intestinaal
+    - 18591  # Apache II Non-Operatief Hematologisch
+    - 18592  # Apache II Non-Operatief Metabolisme
+    - 18593  # Apache II Non-Operatief Neurologisch
+    - 18594  # Apache II Non-Operatief Renaal
+    - 18595  # Apache II Non-Operatief Respiratoir
+    - 18596  # Apache II Operatief Gastr-intenstinaal
+    - 18597  # Apache II Operatief Cardiovasculair
+    - 18598  # Apache II Operatief Hematologisch
+    - 18599  # Apache II Operatief Metabolisme
+    - 18600  # Apache II Operatief Neurologisch
+    - 18601  # Apache II Operatief Renaal
+    - 18602  # Apache II Operatief Respiratoir
+
+    # ── APACHE IV ──
+    - 16998  # APACHE IV Non-operative cardiovascular
+    - 16999  # APACHE IV Non-operative Gastro-intestinal
+    - 17000  # APACHE IV Non-operative genitourinary
+    - 17001  # APACHEIV Non-operative haematological
+    - 17002  # APACHEIV Non-operative metabolic
+    - 17003  # APACHEIV Non-operative musculo-skeletal
+    - 17004  # APACHEIV Non-operative neurologic
+    - 17005  # APACHEIV Non-operative respiratory
+    - 17006  # APACHEIV Non-operative transplant
+    - 17007  # APACHEIV Non-operative trauma
+    - 17008  # APACHEIV Post-operative cardiovascular
+    - 17009  # APACHEIV Post-operative gastro-intestinal
+    - 17010  # APACHEIV Post-operative genitourinary
+    - 17011  # APACHEIV Post-operative hematology
+    - 17012  # APACHEIV Post-operative metabolic
+    - 17013  # APACHEIV Post-operative musculoskeletal/skin
+    - 17014  # APACHEIV Post-operative neurologic
+    - 17015  # APACHEIV Post-operative respiratory
+    - 17016  # APACHEIV Post-operative transplant
+    - 17017  # APACHEIV Post-operative trauma
+
+    # ── NICE APACHE (surgical/medical combined) ──
+    - 18669  # NICE APACHEII diagnosen
+    - 18671  # NICE APACHEIV diagnosen
+
+  # Items where value contains "Group - Specific diagnosis" needing split
+  nice_itemids:
+    - 18669
+    - 18671

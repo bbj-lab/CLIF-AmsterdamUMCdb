@@ -19,6 +19,19 @@ ids:
     source_column: "patientid"
     dtype: "str"
 
+columns:
+  lab_order_dttm:
+    source_column: "measuredat"
+    transform: "timestamp_convert"
+    # Amsterdam has only one timestamp (measuredat); no separate order time available
+  lab_collect_dttm:
+    source_column: "measuredat"
+    transform: "timestamp_convert"
+    # Amsterdam has only one timestamp (measuredat); no separate collection time available
+  lab_result_dttm:
+    source_column: "measuredat"
+    transform: "timestamp_convert"
+
 # ── Lab items from numericitems.csv ───────────────────────────────────────
 # Each item: itemid, Dutch name, CLIF lab_category, lab_order_category,
 # reference_unit (CLIF standard), conversion_factor (Amsterdam→CLIF, multiply).

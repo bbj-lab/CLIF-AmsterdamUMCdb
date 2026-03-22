@@ -1,0 +1,39 @@
+clif_table: "patient_procedures"
+clif_version: "2.1"
+description: >
+  Maps AmsterdamUMCdb procedureorderitems.csv to CLIF patient_procedures table.
+  Uses AMSTEL SNOMED mappings (ref/AMSTEL/data/mappings/procedureorderitems_item.usagi.csv).
+  466 of 478 Amsterdam procedure items are mapped to SNOMED concept IDs.
+
+source:
+  table: "procedureorderitems.csv"
+
+ids:
+  hospitalization_id:
+    source_column: "admissionid"
+    dtype: "str"
+
+columns:
+  procedure_billed_dttm:
+    source_column: "registeredat"
+    transform: "timestamp_convert"
+  procedure_code:
+    source_column: null
+    transform: "derived"
+    derivation_logic: "snomed_from_amstel_mapping"
+  procedure_code_format:
+    source_column: null
+    transform: "constant"
+    constant_value: "SNOMED"
+  performing_provider_id:
+    source_column: "registeredby"
+    transform: "direct"
+
+# AMSTEL mapping configuration
+amstel_mapping:
+  path: "ref/AMSTEL/data/mappings/procedureorderitems_item.usagi.csv"
+  source_code_column: "sourceCode"
+  concept_id_column: "conceptId"
+  concept_name_column: "conceptName"
+  domain_id_column: "domainId"
+  domain_filter: "Procedure"

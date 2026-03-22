@@ -11,6 +11,8 @@ clif_tables:
   adt: 1
   vitals: 1
   labs: 1
+  hospital_diagnosis: 1
+  patient_procedures: 1
   respiratory_support: 0
   medication_admin_continuous: 0
   patient_assessments: 0
