@@ -1,6 +1,7 @@
 import polars as pl
 
 from clif_etl.transformers.base import BaseTransformer
+from clif_etl.utils import build_timestamp_expr
 
 
 class PatientTransformer(BaseTransformer):
@@ -28,6 +29,7 @@ class PatientTransformer(BaseTransformer):
             pl.lit("").alias("ethnicity_name"),
             pl.lit("Unknown").alias("language_category"),
             pl.lit("").alias("language_name"),
+            build_timestamp_expr("dateofdeath", self.config.timestamp).alias("death_dttm"),
         )
 
         return lf.select(
@@ -40,4 +42,5 @@ class PatientTransformer(BaseTransformer):
             "ethnicity_name",
             "language_category",
             "language_name",
+            "death_dttm",
         )

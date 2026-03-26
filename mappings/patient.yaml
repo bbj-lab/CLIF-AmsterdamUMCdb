@@ -48,3 +48,10 @@ columns:
     source_column: null
     transform: "constant"
     constant_value: "Unknown"
+
+  death_dttm:
+    source_column: "dateofdeath"
+    transform: "timestamp_convert"
+    # ms offset since first admission → datetime
+    # Includes both in-hospital and post-discharge deaths
+    # Null for patients without documented death (~69%)
