@@ -1,0 +1,89 @@
+clif_table: "patient_assessments"
+clif_version: "2.1"
+description: >
+  Maps AmsterdamUMCdb listitems.csv assessment items to CLIF patient_assessments.
+  Covers GCS (6 scoring systems), RASS, VAS pain, BPS (3 components → total), CAM-ICU.
+  GCS score formulas from ref/AmsterdamUMCdb/amsterdamumcdb/sql/common/legacy/gcs.sql.
+
+source:
+  table: "listitems.csv"
+
+ids:
+  hospitalization_id:
+    source_column: "admissionid"
+    dtype: "str"
+
+columns:
+  recorded_dttm:
+    source_column: "measuredat"
+    transform: "timestamp_convert"
+
+# ── GCS (Glasgow Coma Scale) ─────────────────────────────────────────────
+# Score formula per itemid: score = valueid * multiplier + offset
+# Derived from ref SQL: gcs.sql
+gcs:
+  eye_items:
+    - { itemid: 6732,  item: "Actief openen van de ogen",  multiplier: -1, offset: 5 }   # 5 - valueid
+    - { itemid: 13077, item: "A_Eye",                      multiplier: 1,  offset: 0 }   # valueid
+    - { itemid: 14470, item: "RA_Eye",                     multiplier: 1,  offset: -4 }  # valueid - 4
+    - { itemid: 16628, item: "MCA_Eye",                    multiplier: 1,  offset: -4 }  # valueid - 4
+    - { itemid: 19635, item: "E_EMV_NICE_24uur",           multiplier: 1,  offset: -4 }  # valueid - 4
+    - { itemid: 19638, item: "E_EMV_NICE_Opname",          multiplier: 1,  offset: -8 }  # valueid - 8
+
+  motor_items:
+    - { itemid: 6734,  item: "Beste motore reactie armen", multiplier: -1, offset: 7 }   # 7 - valueid
+    - { itemid: 13072, item: "A_Motoriek",                 multiplier: 1,  offset: 0 }   # valueid
+    - { itemid: 14476, item: "RA_Motoriek",                multiplier: 1,  offset: -6 }  # valueid - 6
+    - { itemid: 16634, item: "MCA_Motoriek",               multiplier: 1,  offset: -6 }  # valueid - 6
+    - { itemid: 19636, item: "M_EMV_NICE_24uur",           multiplier: 1,  offset: -6 }  # valueid - 6
+    - { itemid: 19639, item: "M_EMV_NICE_Opname",          multiplier: 1,  offset: -12 } # valueid - 12
+
+  verbal_items:
+    - { itemid: 6735,  item: "Beste verbale reactie",      multiplier: -1, offset: 6 }   # 6 - valueid
+    - { itemid: 13066, item: "A_Verbal",                   multiplier: 1,  offset: 0 }   # valueid
+    - { itemid: 14482, item: "RA_Verbal",                  multiplier: 1,  offset: -5 }  # valueid - 5
+    - { itemid: 16640, item: "MCA_Verbal",                 multiplier: 1,  offset: -5 }  # valueid - 5
+    - { itemid: 19637, item: "V_EMV_NICE_24uur",           multiplier: 1,  offset: -9 }  # valueid - 9
+    - { itemid: 19640, item: "V_EMV_NICE_Opname",          multiplier: 1,  offset: -15 } # valueid - 15
+
+# ── RASS (Richmond Agitation-Sedation Scale) ─────────────────────────────
+rass:
+  itemid: 14444
+  item: "RASS score"
+  assessment_category: "RASS"
+  assessment_group: "Sedation/Agitation"
+  # score = 5 - valueid → valueid 1→+4, 5→0, 10→-5
+  multiplier: -1
+  offset: 5
+
+# ── VAS (Visual Analog Scale for Pain) ───────────────────────────────────
+vas:
+  itemid: 15172
+  item: "VAS score"
+  assessment_category: "VAS"
+  assessment_group: "Pain"
+  # score = valueid - 1 → valueid 1→0, 11→10; skip valueid 12 (N.v.t.)
+  multiplier: 1
+  offset: -1
+  exclude_valueids: [12]  # N.v.t. (not applicable)
+
+# ── BPS (Behavioral Pain Scale) ──────────────────────────────────────────
+bps:
+  assessment_category: "BPS"
+  assessment_group: "Pain"
+  # 3 components joined at same (admissionid, measuredat), total = sum (range 3-12)
+  # Each component: score = valueid (1-4)
+  items:
+    - { itemid: 19608, item: "BPS - Gelaatsuitdrukking", component: "facial" }
+    - { itemid: 19607, item: "BPS - Bewegen lichaam",    component: "body" }
+    - { itemid: 19606, item: "BPS - Acceptatie beademing", component: "ventilation" }
+
+# ── CAM-ICU (Confusion Assessment Method for ICU) ────────────────────────
+cam_icu:
+  itemid: 20351
+  item: "CAM-ICU score"
+  assessment_category: "cam_total"
+  assessment_group: "Delirium"
+  value_map:
+    1: { numerical_value: 1, categorical_value: "Positive" }   # POSITIEF
+    2: { numerical_value: 0, categorical_value: "Negative" }   # NEGATIEF

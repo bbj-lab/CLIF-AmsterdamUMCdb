@@ -8,6 +8,7 @@ from clif_etl.transformers.hospitalization import HospitalizationTransformer
 from clif_etl.transformers.hospital_diagnosis import HospitalDiagnosisTransformer
 from clif_etl.transformers.labs import LabsTransformer
 from clif_etl.transformers.patient import PatientTransformer
+from clif_etl.transformers.patient_assessments import PatientAssessmentsTransformer
 from clif_etl.transformers.patient_procedures import PatientProceduresTransformer
 from clif_etl.transformers.respiratory_support import RespiratorySupportTransformer
 from clif_etl.transformers.vitals import VitalsTransformer
@@ -23,6 +24,7 @@ TRANSFORMER_REGISTRY = {
     "hospital_diagnosis": HospitalDiagnosisTransformer,
     "patient_procedures": PatientProceduresTransformer,
     "respiratory_support": RespiratorySupportTransformer,
+    "patient_assessments": PatientAssessmentsTransformer,
 }
 
 

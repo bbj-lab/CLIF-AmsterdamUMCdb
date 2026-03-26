@@ -15,7 +15,7 @@ clif_tables:
   patient_procedures: 1
   respiratory_support: 1
   medication_admin_continuous: 0
-  patient_assessments: 0
+  patient_assessments: 1
   position: 0
   crrt_therapy: 0
   ecmo_mcs: 0
