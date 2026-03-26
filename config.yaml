@@ -14,7 +14,8 @@ clif_tables:
   hospital_diagnosis: 1
   patient_procedures: 1
   respiratory_support: 1
-  medication_admin_continuous: 0
+  medication_admin_continuous: 1
+  medication_admin_intermittent: 1
   patient_assessments: 1
   position: 0
   crrt_therapy: 0

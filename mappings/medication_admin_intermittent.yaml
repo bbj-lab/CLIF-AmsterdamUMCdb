@@ -1,0 +1,149 @@
+clif_table: "medication_admin_intermittent"
+clif_version: "2.1"
+description: >
+  Maps AmsterdamUMCdb drugitems.csv intermittent medications (iscontinuous=0)
+  to CLIF medication_admin_intermittent table. Includes antibiotics, analgesics,
+  steroids, antipsychotics, anxiolytics.
+
+source:
+  table: "admissions.csv"
+
+ids:
+  hospitalization_id:
+    source_column: "admissionid"
+    dtype: "str"
+
+columns:
+  admin_dttm:
+    source_column: "start"
+    transform: "timestamp_convert"
+
+drugitems:
+  source_table: "drugitems.csv"
+  timestamp_column: "start"
+  filter_iscontinuous: 0
+
+  # Dutch action → CLIF action mapping
+  action_map:
+    "Nieuwe toediening":
+      mar_action_category: "given"
+      mar_action_group: "administered"
+    "Nieuwe portie":
+      mar_action_category: "given"
+      mar_action_group: "administered"
+    "Herstart":
+      mar_action_category: "given"
+      mar_action_group: "administered"
+
+  action_default:
+    mar_action_category: "other"
+    mar_action_group: "other"
+
+  # ordercategoryid → med_route_category
+  route_map:
+    # IV routes
+    15: "iv"    # Injecties Antimicrobiele middelen
+    23: "iv"    # Injecties CZS/Sedatie/Analgetica
+    24: "iv"    # Injecties Circulatie/Diuretica
+    25: "iv"    # Injecties Haematologisch
+    26: "iv"    # Injecties Tractus Digestivus
+    27: "iv"    # Injecties Overig
+    67: "iv"    # Injecties Hormonen/Vitaminen/Mineralen
+    55: "iv"    # Infuus - Crystalloid
+    17: "iv"    # Infuus - Colloid
+    61: "iv"    # Infuus - Bloedproducten
+    65: "iv"    # 2. Spuitpompen (rare for intermittent)
+    39: "iv"    # Voeding Parenteraal
+    # Enteral routes
+    21: "enteral"   # Niet iv Antimicrobiele middelen
+    29: "enteral"   # Niet iv CZS/Sedatie/Analgetica
+    30: "enteral"   # Niet iv Circulatie/Diurese
+    31: "enteral"   # Niet iv Tractus Digestivus
+    32: "enteral"   # Niet iv Overig
+    70: "enteral"   # Niet iv Tractus Respiratorius
+    71: "enteral"   # Niet iv Hormonen/Vitaminen/Mineralen
+    119: "enteral"  # Niet IV Groot Volume
+    114: "enteral"  # Voeding Enteraal
+    63: "enteral"   # Voeding Enteraal oud
+
+  items:
+    # ── ANALGESIA ──
+    - { itemid: 6891,  item: "Paracetamol",                         med_category: "acetaminophen",          med_group: "analgesia" }
+    - { itemid: 7225,  item: "Morfine",                             med_category: "morphine",               med_group: "analgesia" }
+    - { itemid: 7219,  item: "Fentanyl",                            med_category: "fentanyl",               med_group: "analgesia" }
+    - { itemid: 13883, item: "Oxycodon (OxyNorm)",                  med_category: "oxycodone",              med_group: "analgesia" }
+    - { itemid: 19221, item: "Oxycodon (OxyContin)",                med_category: "oxycodone",              med_group: "analgesia" }
+
+    # ── ANTIPSYCHOTIC ──
+    - { itemid: 7097,  item: "Haloperidol (Haldol)",                med_category: "haloperidol",            med_group: "antipsychotic" }
+    - { itemid: 13012, item: "Olanzapine (Zyprexa)",                med_category: "olanzapine",             med_group: "antipsychotic" }
+    - { itemid: 16360, item: "Quetiapine (Seroquel)",               med_category: "quetiapine",             med_group: "antipsychotic" }
+    - { itemid: 12630, item: "Risperidon (Risperdal)",              med_category: "risperidone",            med_group: "antipsychotic" }
+
+    # ── SEDATION ──
+    - { itemid: 9018,  item: "Esketamine (Ketanest-S)",             med_category: "ketamine",               med_group: "sedation" }
+    - { itemid: 7479,  item: "Ketamine (Ketalar)",                  med_category: "ketamine",               med_group: "sedation" }
+    - { itemid: 7214,  item: "Etomidaat (Hypnomidate)",             med_category: "etomidate",              med_group: "sedation" }
+
+    # ── ANXIOLYTIC ──
+    - { itemid: 7165,  item: "Lorazepam (Temesta)",                 med_category: "lorazepam",              med_group: "anxiolytic" }
+    - { itemid: 7170,  item: "Diazepam (Valium)",                   med_category: "diazepam",               med_group: "anxiolytic" }
+
+    # ── PARALYTICS ──
+    - { itemid: 6960,  item: "Rocuronium (Esmeron)",                med_category: "rocuronium",             med_group: "paralytics" }
+    - { itemid: 9141,  item: "Suxamethonium (Succinylcholine)",     med_category: "succinylcholine",        med_group: "paralytics" }
+
+    # ── STEROID ──
+    - { itemid: 7106,  item: "Hydrocortison (Solu Cortef)",         med_category: "hydrocortisone",         med_group: "steroid" }
+    - { itemid: 6995,  item: "Dexamethason",                        med_category: "dexamethasone",          med_group: "steroid" }
+    - { itemid: 8132,  item: "Methylprednisolon (Solu-Medrol)",     med_category: "methylprednisolone",     med_group: "steroid" }
+    - { itemid: 6922,  item: "Prednisolon (Prednison)",             med_category: "prednisone",             med_group: "steroid" }
+    - { itemid: 10628, item: "Fludrocortison (Florinef)",           med_category: "fludrocortisone",        med_group: "steroid" }
+
+    # ── OTHER ──
+    - { itemid: 6963,  item: "Alteplase (Actilyse)",                med_category: "alteplase",              med_group: "other" }
+    - { itemid: 12391, item: "Valproinezuur (Depakine) drank",      med_category: "valproate",              med_group: "other" }
+    - { itemid: 14443, item: "Valproinezuur (Orfiril)",             med_category: "valproate",              med_group: "other" }
+    - { itemid: 7212,  item: "Naloxon (Narcan)",                    med_category: "naloxone",               med_group: "other" }
+
+    # ── CMS SEPSIS QUALIFYING ANTIBIOTICS ──
+    - { itemid: 6919,  item: "Cefotaxim (Claforan)",                med_category: "cefotaxime",             med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 9133,  item: "Ceftriaxon (Rocephin)",               med_category: "ceftriaxone",            med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7227,  item: "Flucloxacilline (Stafoxil/Floxapen)", med_category: "flucloxacillin",         med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 6948,  item: "Ciprofloxacine (Ciproxin)",           med_category: "ciprofloxacin",          med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7064,  item: "Vancomycine",                         med_category: "vancomycin",             med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7187,  item: "Metronidazol (Flagyl)",               med_category: "metronidazole",          med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 6847,  item: "Amoxicilline (Clamoxyl/Flemoxin)",    med_category: "amoxicillin",            med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 9029,  item: "Amoxicilline/Clavulaanzuur (Augmentin)", med_category: "amoxicillin_clavulanate", med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 8127,  item: "Meropenem (Meronem)",                 med_category: "meropenem",              med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 9128,  item: "Piperacilline (Pipcil)",              med_category: "piperacillin_tazobactam", med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 6811,  item: "Aciclovir (Zovirax)",                 med_category: "acyclovir",              med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7231,  item: "Fluconazol (Diflucan)",               med_category: "fluconazole",            med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 8547,  item: "Voriconazol (VFEND)",                 med_category: "voriconazole",           med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7044,  item: "Tobramycine (Obracin)",               med_category: "tobramycin",             med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7235,  item: "Gentamicine (Garamycin)",             med_category: "gentamicin",             med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 12398, item: "Levofloxacine (Tavanic)",             med_category: "levofloxacin",           med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 6958,  item: "Clindamycine (Dalacin)",              med_category: "clindamycin",            med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 9151,  item: "Cefuroxim (Zinacef)",                 med_category: "cefuroxime",             med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 15739, item: "Ecalta (Anidulafungine)",             med_category: "anidulafungin",          med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7208,  item: "Erythromycine (Erythrocine)",         med_category: "erythromycin",           med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7123,  item: "Imipenem (Tienam)",                   med_category: "imipenem_cilastatin",    med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 8394,  item: "Co-Trimoxazol (Bactrimel)",           med_category: "trimethoprim_sulfamethoxazole", med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 6871,  item: "Benzylpenicilline (Penicilline)",     med_category: "penicillin_g",           med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 8549,  item: "Belcomycine (Colistinesulfaat) 4x",   med_category: "colistin",               med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 20175, item: "Colistine",                           med_category: "colistin",               med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 6953,  item: "Rifampicine (Rifadin)",               med_category: "rifampin",               med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7232,  item: "Ganciclovir (Cymevene)",              med_category: "ganciclovir",            med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 19571, item: "Oseltamivir (Tamiflu)",               med_category: "oseltamivir",            med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 18675, item: "Amfotericine B liposomen (Ambisome)", med_category: "amphotericin_b",         med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7450,  item: "Amfotericine B (Fungizone)",          med_category: "amphotericin_b",         med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 9458,  item: "Caspofungine",                        med_category: "caspofungin",            med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7185,  item: "Doxycycline (Vibramycine)",           med_category: "doxycycline",            med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 13057, item: "Azitromycine (Zithromax)",            med_category: "azithromycin",           med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 19137, item: "Linezolid (Zyvoxid)",                 med_category: "linezolid",              med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 19773, item: "Daptomycine (Cubicin)",               med_category: "daptomycin",             med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 19764, item: "Tigecycline (Tygacil)",               med_category: "tigecycline",            med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7243,  item: "Foscarnet trinatrium (Foscavir)",     med_category: "foscarnet",              med_group: "CMS_sepsis_qualifying_antibiotics" }
+
+    # ── NOT AVAILABLE in AmsterdamUMCdb ──
+    # betamethasone, cefepime, hydroxocobalamin, methylene_blue, micafungin

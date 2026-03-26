@@ -1,0 +1,135 @@
+clif_table: "medication_admin_continuous"
+clif_version: "2.1"
+description: >
+  Maps AmsterdamUMCdb drugitems.csv continuous medications (iscontinuous=1)
+  to CLIF medication_admin_continuous table. Includes vasopressors, sedatives,
+  insulin, cardiac infusions, heparin, furosemide, and paralytics.
+
+source:
+  table: "admissions.csv"
+
+ids:
+  hospitalization_id:
+    source_column: "admissionid"
+    dtype: "str"
+
+columns:
+  admin_dttm:
+    source_column: "start"
+    transform: "timestamp_convert"
+
+drugitems:
+  source_table: "drugitems.csv"
+  timestamp_column: "start"
+  filter_iscontinuous: 1
+
+  # Dutch action → CLIF action mapping
+  action_map:
+    "Nieuwe toediening":
+      mar_action_category: "start"
+      mar_action_group: "administered"
+    "Herstart":
+      mar_action_category: "start"
+      mar_action_group: "administered"
+    "Snelheid veranderd":
+      mar_action_category: "dose_change"
+      mar_action_group: "administered"
+    "Nieuwe spuit":
+      mar_action_category: "going"
+      mar_action_group: "administered"
+    "Nieuwe zak":
+      mar_action_category: "going"
+      mar_action_group: "administered"
+    "Flush":
+      mar_action_category: "going"
+      mar_action_group: "administered"
+    "Nieuwe portie":
+      mar_action_category: "going"
+      mar_action_group: "administered"
+
+  action_default:
+    mar_action_category: "other"
+    mar_action_group: "other"
+
+  # ordercategoryid → med_route_category
+  route_map:
+    65: "iv"    # 2. Spuitpompen
+    55: "iv"    # Infuus - Crystalloid
+    17: "iv"    # Infuus - Colloid
+    61: "iv"    # Infuus - Bloedproducten
+    39: "iv"    # Voeding Parenteraal
+    114: "iv"   # Voeding Enteraal (rare for continuous)
+    63: "iv"    # Voeding Enteraal oud
+
+  items:
+    # ── VASOACTIVES ──
+    - { itemid: 7229,  item: "Noradrenaline (Norepinefrine)", med_category: "norepinephrine", med_group: "vasoactives" }
+    - { itemid: 6818,  item: "Adrenaline (Epinefrine)",       med_category: "epinephrine",    med_group: "vasoactives" }
+    - { itemid: 7179,  item: "Dopamine (Inotropin)",          med_category: "dopamine",       med_group: "vasoactives" }
+    - { itemid: 7178,  item: "Dobutamine (Dobutrex)",         med_category: "dobutamine",     med_group: "vasoactives" }
+    - { itemid: 7197,  item: "Milrinon (Corotrope)",          med_category: "milrinone",      med_group: "vasoactives" }
+    - { itemid: 19929, item: "Fenylefrine",                   med_category: "phenylephrine",  med_group: "vasoactives" }
+    - { itemid: 12467, item: "Terlipressine (Glypressin)",    med_category: "vasopressin",    med_group: "vasoactives" }
+
+    # ── SEDATION ──
+    - { itemid: 7480,  item: "Propofol (Diprivan)",           med_category: "propofol",       med_group: "sedation" }
+    - { itemid: 7194,  item: "Midazolam (Dormicum)",          med_category: "midazolam",      med_group: "sedation" }
+    - { itemid: 7219,  item: "Fentanyl",                      med_category: "fentanyl",       med_group: "sedation" }
+    - { itemid: 7225,  item: "Morfine",                       med_category: "morphine",       med_group: "sedation" }
+    - { itemid: 9018,  item: "Esketamine (Ketanest-S)",       med_category: "ketamine",       med_group: "sedation" }
+    - { itemid: 7165,  item: "Lorazepam (Temesta)",           med_category: "lorazepam",      med_group: "sedation" }
+    - { itemid: 8190,  item: "Thiopental (Nesdonal)",         med_category: "pentobarbital",  med_group: "sedation" }
+
+    # ── ENDOCRINE ──
+    - { itemid: 7624,  item: "Actrapid (Insuline)",           med_category: "insulin",        med_group: "endocrine" }
+    - { itemid: 19129, item: "Insuline aspart (Novorapid)",   med_category: "insulin",        med_group: "endocrine" }
+
+    # ── CARDIAC ──
+    - { itemid: 7478,  item: "Nitroglycerine (Nitro-pohl)",   med_category: "nitroglycerin",  med_group: "cardiac" }
+    - { itemid: 9006,  item: "Nitroprusside (Nipride)",       med_category: "nitroprusside",  med_group: "cardiac" }
+    - { itemid: 9015,  item: "Amiodaron Onderhoudsdosis",     med_category: "amiodarone",     med_group: "cardiac" }
+    - { itemid: 16113, item: "Amiodaron",                     med_category: "amiodarone",     med_group: "cardiac" }
+    - { itemid: 6844,  item: "Amiodaron Oplaaddosis",         med_category: "amiodarone",     med_group: "cardiac" }
+    - { itemid: 7218,  item: "Nicardipine (Cardene)",         med_category: "nicardipine",    med_group: "cardiac" }
+    - { itemid: 7151,  item: "Labetalol (Trandate)",          med_category: "labetalol",      med_group: "cardiac" }
+    - { itemid: 7213,  item: "Esmolol (Brevibloc)",           med_category: "esmolol",        med_group: "cardiac" }
+    - { itemid: 7408,  item: "Lidocaine (Xylocard)",          med_category: "lidocaine",      med_group: "cardiac" }
+
+    # ── ANTICOAGULATION ──
+    - { itemid: 7930,  item: "Heparine",                      med_category: "heparin",        med_group: "anticoagulation" }
+    - { itemid: 18674, item: "Argatroban (Arganova)",         med_category: "argatroban",     med_group: "anticoagulation" }
+
+    # ── DIURETICS ──
+    - { itemid: 7244,  item: "Furosemide (Lasix)",            med_category: "furosemide",     med_group: "diuretics" }
+    - { itemid: 6882,  item: "Bumetanide (Burinex)",          med_category: "bumetanide",     med_group: "diuretics" }
+
+    # ── PARALYTICS ──
+    - { itemid: 6960,  item: "Rocuronium (Esmeron)",          med_category: "rocuronium",     med_group: "paralytics" }
+    - { itemid: 9007,  item: "Vecuronium (Norcuron)",         med_category: "vecuronium",     med_group: "paralytics" }
+
+    # ── FLUIDS_ELECTROLYTES ──
+    - { itemid: 8998,  item: "Natriumbicarbonaat 8.4%",       med_category: "sodium_bicarbonate",        med_group: "fluids_electrolytes" }
+    - { itemid: 19932, item: "Natrium bicarbonaat 1.4%",      med_category: "sodium_bicarbonate",        med_group: "fluids_electrolytes" }
+    - { itemid: 7257,  item: "Glucose 5 %",                   med_category: "dextrose_5_water",          med_group: "fluids_electrolytes" }
+    - { itemid: 7316,  item: "Ri-Lac (Ringers lactaat)",      med_category: "lactated_ringers_solution", med_group: "fluids_electrolytes" }
+    - { itemid: 8933,  item: "Albumine 20%",                  med_category: "albumin",                   med_group: "fluids_electrolytes" }
+    - { itemid: 13019, item: "TPV StructoKabiven",            med_category: "tpn",                       med_group: "fluids_electrolytes" }
+    - { itemid: 16799, item: "Olimel N9",                     med_category: "tpn",                       med_group: "fluids_electrolytes" }
+    - { itemid: 18789, item: "TPV Smofkabiven",               med_category: "tpn",                       med_group: "fluids_electrolytes" }
+    - { itemid: 9002,  item: "Magnesiumsulfaat",              med_category: "magnesium_sulfate",         med_group: "fluids_electrolytes" }
+
+    # ── GASTROINTESTINAL ──
+    - { itemid: 7979,  item: "Pantoprazol (Pantozol)",        med_category: "pantoprazole",   med_group: "gastrointestinal" }
+    - { itemid: 6866,  item: "Octreotide (Sandostatine)",     med_category: "octreotide",     med_group: "gastrointestinal" }
+
+    # ── OTHER ──
+    - { itemid: 6963,  item: "Alteplase (Actilyse)",          med_category: "alteplase",      med_group: "others" }
+    - { itemid: 7212,  item: "Naloxon (Narcan)",              med_category: "naloxone",       med_group: "others" }
+    - { itemid: 15256, item: "Tacrolimus (Prograft)",         med_category: "tacrolimus",     med_group: "others" }
+
+    # ── NOT AVAILABLE in AmsterdamUMCdb ──
+    # alprostadil, aminocaproic_acid, aminophylline, angiotensin, baclofen, bupivacaine,
+    # cangrelor, cisatracurium, clevidipine, dextrose_10_water, epoprostenol, eptifibatide,
+    # hydromorphone, isoproterenol, micafungin, nitric_oxide, papaverine, plasma_lyte,
+    # procainamide, remifentanil, ropivacaine, torsemide, treprostinil, zidovudine,
+    # albuterol, ipratropium, terbutaline, levothyroxine, liothyronine, oxytocin, phentolamine
