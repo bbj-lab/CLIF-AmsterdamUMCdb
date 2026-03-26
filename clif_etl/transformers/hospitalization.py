@@ -24,7 +24,7 @@ class HospitalizationTransformer(BaseTransformer):
         # Age from range
         age_config = self.config.range_handling["age"]
         lf = lf.with_columns(
-            build_range_expr("agegroup", age_config).alias("age"),
+            build_range_expr("agegroup", age_config).alias("age_at_admission"),
         )
 
         # Discharge category + discharge_name
@@ -54,7 +54,7 @@ class HospitalizationTransformer(BaseTransformer):
             "patient_id",
             "admission_dttm",
             "discharge_dttm",
-            "age",
+            "age_at_admission",
             "admission_type_category",
             "admission_type_name",
             "discharge_category",

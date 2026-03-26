@@ -91,6 +91,12 @@ numericitems:
       lab_order_category: "blood_gas"
       reference_unit: "mmol/L"
       conversion_factor: 1.0
+    - itemid: 9992
+      item: "Act.HCO3 (bloed)"           # Total CO2 ≈ serum bicarbonate on BMP
+      lab_category: "carbon_dioxide"
+      lab_order_category: "bmp"
+      reference_unit: "mmol/L"
+      conversion_factor: 1.0
 
     # ═══════════════════════════════════════════════════════════════════════
     # BASIC METABOLIC PANEL (bmp) — 17 items
