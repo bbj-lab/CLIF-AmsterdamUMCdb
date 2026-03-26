@@ -9,6 +9,7 @@ from clif_etl.transformers.hospital_diagnosis import HospitalDiagnosisTransforme
 from clif_etl.transformers.labs import LabsTransformer
 from clif_etl.transformers.patient import PatientTransformer
 from clif_etl.transformers.patient_procedures import PatientProceduresTransformer
+from clif_etl.transformers.respiratory_support import RespiratorySupportTransformer
 from clif_etl.transformers.vitals import VitalsTransformer
 
 logger = logging.getLogger(__name__)
@@ -21,6 +22,7 @@ TRANSFORMER_REGISTRY = {
     "labs": LabsTransformer,
     "hospital_diagnosis": HospitalDiagnosisTransformer,
     "patient_procedures": PatientProceduresTransformer,
+    "respiratory_support": RespiratorySupportTransformer,
 }
 
 

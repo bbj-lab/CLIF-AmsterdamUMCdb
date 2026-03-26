@@ -1,0 +1,302 @@
+clif_table: "respiratory_support"
+clif_version: "2.1"
+description: >
+  Maps AmsterdamUMCdb numericitems.csv, listitems.csv, and processitems.csv
+  to CLIF respiratory_support wide table. Pivots long-format ventilator
+  parameters into one row per (admissionid, measuredat).
+  See respiratory_support_mapping.md for full analysis.
+
+source:
+  table: "admissions.csv"
+
+ids:
+  hospitalization_id:
+    source_column: "admissionid"
+    dtype: "str"
+
+columns:
+  recorded_dttm:
+    source_column: "measuredat"
+    transform: "timestamp_convert"
+
+# ── Numeric ventilator parameters from numericitems.csv ───────────────────
+numericitems:
+  source_table: "numericitems.csv"
+  timestamp_column: "measuredat"
+  items:
+    # ── fio2_set (percentage → fraction: ÷100) ──
+    - itemid: 6699
+      item: "FiO2 %"
+      clif_column: "fio2_set"
+      conversion_factor: 0.01
+    - itemid: 12279
+      item: "O2 concentratie"
+      clif_column: "fio2_set"
+      conversion_factor: 0.01
+    - itemid: 12369
+      item: "SET %O2"
+      clif_column: "fio2_set"
+      conversion_factor: 0.01
+    - itemid: 16246
+      item: "Zephyros FiO2"
+      clif_column: "fio2_set"
+      conversion_factor: 0.01
+
+    # ── lpm_set (O2 flow, l/min) ──
+    - itemid: 8845
+      item: "O2 l/min"
+      clif_column: "lpm_set"
+      conversion_factor: 1.0
+    - itemid: 10387
+      item: "Zuurstof toediening (bloed)"
+      clif_column: "lpm_set"
+      conversion_factor: 1.0
+    - itemid: 18587
+      item: "Zuurstof toediening"
+      clif_column: "lpm_set"
+      conversion_factor: 1.0
+
+    # ── tidal_volume_set (ml) ──
+    - itemid: 8851
+      item: "Tidal Volume (Set)"
+      clif_column: "tidal_volume_set"
+      conversion_factor: 1.0
+    - itemid: 12291
+      item: "Teugvolume (Set)"
+      clif_column: "tidal_volume_set"
+      conversion_factor: 1.0
+
+    # ── resp_rate_set (/min) ──
+    - itemid: 12283
+      item: "Adem Frequentie (Set)"
+      clif_column: "resp_rate_set"
+      conversion_factor: 1.0
+    - itemid: 12287
+      item: "SIMV Frequentie (Set)"
+      clif_column: "resp_rate_set"
+      conversion_factor: 1.0
+
+    # ── pressure_control_set (cmH2O) ──
+    - itemid: 12285
+      item: "PC boven PEEP (Set)"
+      clif_column: "pressure_control_set"
+      conversion_factor: 1.0
+    - itemid: 8852
+      item: "Pmax"
+      clif_column: "pressure_control_set"
+      conversion_factor: 1.0
+
+    # ── pressure_support_set (cmH2O) ──
+    - itemid: 12286
+      item: "PS boven PEEP (Set)"
+      clif_column: "pressure_support_set"
+      conversion_factor: 1.0
+    - itemid: 8856
+      item: "Flow trigger ASB"
+      clif_column: "pressure_support_set"
+      conversion_factor: 1.0
+
+    # ── flow_rate_set (l/min) ──
+    - itemid: 8849
+      item: "Insp. Flow max"
+      clif_column: "flow_rate_set"
+      conversion_factor: 1.0
+
+    # ── peak_inspiratory_pressure_set (cmH2O) ──
+    - itemid: 12293
+      item: "Backup druk (Set)"
+      clif_column: "peak_inspiratory_pressure_set"
+      conversion_factor: 1.0
+
+    # ── inspiratory_time_set (seconds) ──
+    - itemid: 9532
+      item: "Tinspiratie"
+      clif_column: "inspiratory_time_set"
+      conversion_factor: 1.0
+    - itemid: 12297
+      item: "T peep (Set)"
+      clif_column: "inspiratory_time_set"
+      conversion_factor: 1.0
+
+    # ── peep_set (cmH2O) ──
+    - itemid: 8862
+      item: "PEEP/CPAP"
+      clif_column: "peep_set"
+      conversion_factor: 1.0
+    - itemid: 12284
+      item: "PEEP (Set)"
+      clif_column: "peep_set"
+      conversion_factor: 1.0
+
+    # ── tidal_volume_obs (ml) ──
+    - itemid: 12275
+      item: "Exp. tidal volume"
+      clif_column: "tidal_volume_obs"
+      conversion_factor: 1.0
+    - itemid: 12277
+      item: "Insp. tidal volume"
+      clif_column: "tidal_volume_obs"
+      conversion_factor: 1.0
+    - itemid: 8872
+      item: "Tidal Volume Spirometer"
+      clif_column: "tidal_volume_obs"
+      conversion_factor: 1.0
+
+    # ── resp_rate_obs (/min) ──
+    - itemid: 8873
+      item: "Ademfrequentie"
+      clif_column: "resp_rate_obs"
+      conversion_factor: 1.0
+    - itemid: 12266
+      item: "Ademfreq."
+      clif_column: "resp_rate_obs"
+      conversion_factor: 1.0
+
+    # ── plateau_pressure_obs (cmH2O) ──
+    - itemid: 8878
+      item: "Plateau druk"
+      clif_column: "plateau_pressure_obs"
+      conversion_factor: 1.0
+    - itemid: 12280
+      item: "Pauze druk"
+      clif_column: "plateau_pressure_obs"
+      conversion_factor: 1.0
+
+    # ── peak_inspiratory_pressure_obs (cmH2O) ──
+    - itemid: 8877
+      item: "Peak druk"
+      clif_column: "peak_inspiratory_pressure_obs"
+      conversion_factor: 1.0
+    - itemid: 12281
+      item: "Piek druk"
+      clif_column: "peak_inspiratory_pressure_obs"
+      conversion_factor: 1.0
+
+    # ── peep_obs (cmH2O) ──
+    - itemid: 8879
+      item: "PEEP (gemeten)"
+      clif_column: "peep_obs"
+      conversion_factor: 1.0
+    - itemid: 12301
+      item: "PEEP tot"
+      clif_column: "peep_obs"
+      conversion_factor: 1.0
+
+    # ── minute_vent_obs (liters) ──
+    - itemid: 12273
+      item: "Exp. minuut volume"
+      clif_column: "minute_vent_obs"
+      conversion_factor: 1.0
+    - itemid: 12276
+      item: "Insp. Minuut volume"
+      clif_column: "minute_vent_obs"
+      conversion_factor: 1.0
+
+    # ── mean_airway_pressure_obs (cmH2O) ──
+    - itemid: 12278
+      item: "Mean luchtweg druk"
+      clif_column: "mean_airway_pressure_obs"
+      conversion_factor: 1.0
+
+# ── Ventilation modes & devices from listitems.csv ────────────────────────
+listitems:
+  source_table: "listitems.csv"
+  timestamp_column: "measuredat"
+
+  mode_items:
+    - itemid: 12290
+      item: "Ventilatie Mode (Set)"
+      device_name: "Servo-i/U"
+    - itemid: 12347
+      item: "Ventilatie Mode (Set) (2)"
+      device_name: "Servo-i/U (2nd)"
+    - itemid: 6685
+      item: "Type Beademing Evita 4"
+      device_name: "Evita 4"
+    - itemid: 9534
+      item: "Type beademing Evita 1"
+      device_name: "Evita 1"
+    - itemid: 12376
+      item: "Mode (Bipap Vision)"
+      device_name: "BiPAP Vision"
+
+  o2_device_item:
+    itemid: 8189
+    item: "Toedieningsweg"
+
+# ── Mode category mapping ─────────────────────────────────────────────────
+# Amsterdam mode text → CLIF mode_category (null = exclude)
+mode_category_map:
+  # Servo-i/U modes
+  "PC": "Pressure Control"
+  "PC (No trig)": "Pressure Control"
+  "PC in NIV": "Pressure Control"
+  "VC": "Assist Control-Volume Control"
+  "VC (No trig)": "Assist Control-Volume Control"
+  "VC (trig)": "Assist Control-Volume Control"
+  "PRVC": "Pressure-Regulated Volume Control"
+  "PRVC (No trig)": "Pressure-Regulated Volume Control"
+  "PRVC (trig)": "Pressure-Regulated Volume Control"
+  "VS": "Volume Support"
+  "SIMV(VC)+PS": "SIMV"
+  "SIMV(PC)+PS": "SIMV"
+  "PS/CPAP": "Pressure Support/CPAP"
+  "PS/CPAP (trig)": "Pressure Support/CPAP"
+  "PS/CPAP in NIV": "Pressure Support/CPAP"
+  "Bi Vente": "Other"
+  "NAVA": "Other"
+  # Evita 4 modes
+  "CPPV": "Assist Control-Volume Control"
+  "CPPV/ASSIST": "Assist Control-Volume Control"
+  "IPPV": "Assist Control-Volume Control"
+  "IPPV/ASSIST": "Assist Control-Volume Control"
+  "ASB": "Pressure Support/CPAP"
+  "CPAP": "Pressure Support/CPAP"
+  "CPAP/ASB": "Pressure Support/CPAP"
+  "MMV": "Pressure Support/CPAP"
+  "MMV/ASB": "Pressure Support/CPAP"
+  "SIMV/ASB": "SIMV"
+  "BIPAP": "Other"
+  "BIPAP/ASB": "Other"
+  "BIPAP-SIMV/ASB": "SIMV"
+  # Evita 1 modes
+  "IPPV_Assist": "Assist Control-Volume Control"
+  "CPPV_Assist": "Assist Control-Volume Control"
+  "SIMV": "SIMV"
+  "SIMV_ASB": "SIMV"
+  "CPAP_ASB": "Pressure Support/CPAP"
+  "MMV_ASB": "Pressure Support/CPAP"
+  "Pressure Controled": "Pressure Control"
+
+# Modes that indicate non-invasive ventilation (device_category = NIPPV)
+niv_modes:
+  - "PC in NIV"
+  - "PS/CPAP in NIV"
+
+# BiPAP Vision itemid — BIPAP mode → NIPPV, CPAP mode → CPAP device_category
+bipap_vision_itemid: 12376
+
+# ── O2 device category mapping (itemid 8189 valueid → device_category) ───
+o2_device_category_map:
+  1: "Nasal Cannula"       # Diep Nasaal
+  2: "Nasal Cannula"       # Nasaal
+  3: "Face Mask"           # Kapje
+  4: "Trach Collar"        # Kunstneus
+  7: "Nasal Cannula"       # O2-bril
+  8: "Face Mask"           # Kinnebak
+  9: "Other"               # Nebulizer
+  10: "Other"              # Waterset
+  11: "Trach Collar"       # Trach.stoma
+  12: "Room Air"           # B.Lucht
+  13: "Other"              # Ambu
+  14: "Other"              # Guedel
+  15: "IMV"                # DL-tube
+  16: "CPAP"               # CPAP
+  17: "Face Mask"          # Non-Rebreathing masker
+  18: "Trach Collar"       # Spreekcanule
+  19: "Trach Collar"       # Spreekklepje
+
+# ── Tracheostomy from processitems.csv ────────────────────────────────────
+processitems:
+  source_table: "processitems.csv"
+  tracheostomy_itemid: 12635

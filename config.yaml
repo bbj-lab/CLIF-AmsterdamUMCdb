@@ -13,7 +13,7 @@ clif_tables:
   labs: 1
   hospital_diagnosis: 1
   patient_procedures: 1
-  respiratory_support: 0
+  respiratory_support: 1
   medication_admin_continuous: 0
   patient_assessments: 0
   position: 0
