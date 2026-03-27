@@ -15,6 +15,7 @@ from clif_etl.transformers.patient_procedures import PatientProceduresTransforme
 from clif_etl.transformers.code_status import CodeStatusTransformer
 from clif_etl.transformers.crrt_therapy import CrrtTherapyTransformer
 from clif_etl.transformers.ecmo_mcs import EcmoMcsTransformer
+from clif_etl.transformers.output import OutputTransformer
 from clif_etl.transformers.position import PositionTransformer
 from clif_etl.transformers.respiratory_support import RespiratorySupportTransformer
 from clif_etl.transformers.vitals import VitalsTransformer
@@ -37,6 +38,7 @@ TRANSFORMER_REGISTRY = {
     "code_status": CodeStatusTransformer,
     "crrt_therapy": CrrtTherapyTransformer,
     "position": PositionTransformer,
+    "output": OutputTransformer,
 }
 
 

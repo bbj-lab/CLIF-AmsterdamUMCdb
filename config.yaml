@@ -21,6 +21,7 @@ clif_tables:
   crrt_therapy: 1
   ecmo_mcs: 1
   code_status: 1
+  output: 1
 
 # Range handling for Amsterdam grouped/binned columns.
 # strategy: midpoint | lower_bound | upper_bound | null
