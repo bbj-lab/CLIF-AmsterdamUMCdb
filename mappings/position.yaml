@@ -1,0 +1,45 @@
+clif_table: "position"
+description: >
+  Patient positioning from AmsterdamUMCdb.
+  Source: listitems.csv itemid 9233 "Houding patiënt" (Dutch for "Patient position").
+  ~1,059,872 entries across admissions. Records patient body position over time,
+  mapped to CLIF categories: prone (face down) vs not_prone (all other positions).
+
+source:
+  table: "admissions.csv"
+
+listitems:
+  source_table: "listitems.csv"
+  position_itemid: 9233
+  # Amsterdam "Houding patiënt" values → CLIF position_category
+  # Only Buikligging (prone), Buik re-zijde, and Buik li-zijde are "prone";
+  # all other positions are "not_prone".
+  value_map:
+    "Rugligging": "not_prone"
+    "Re-zijde": "not_prone"
+    "Li-zijde": "not_prone"
+    "Halfzittend": "not_prone"
+    "Zittend": "not_prone"
+    "Stoel": "not_prone"
+    "Buikligging": "prone"
+    "Rotarestbed": "not_prone"
+    "30 graden": "not_prone"
+    "Trendelenburg": "not_prone"
+    "Anti - Trendelenburg": "not_prone"
+    "Buik re-zijde": "prone"
+    "Buik li-zijde": "prone"
+  # position_name (English descriptive name)
+  name_map:
+    "Rugligging": "Supine position"
+    "Re-zijde": "Right lateral decubitus"
+    "Li-zijde": "Left lateral decubitus"
+    "Halfzittend": "Semi-sitting (Fowler's position)"
+    "Zittend": "Sitting position"
+    "Stoel": "Chair"
+    "Buikligging": "Prone position"
+    "Rotarestbed": "Rota rest bed"
+    "30 graden": "30 degrees (Semi-Fowler's position)"
+    "Trendelenburg": "Trendelenburg position"
+    "Anti - Trendelenburg": "Anti-Trendelenburg position"
+    "Buik re-zijde": "Semiprone position (right)"
+    "Buik li-zijde": "Semiprone position (left)"

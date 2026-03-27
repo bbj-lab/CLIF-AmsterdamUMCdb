@@ -1,0 +1,61 @@
+clif_table: "crrt_therapy"
+description: >
+  Continuous Renal Replacement Therapy (CRRT) parameters from AmsterdamUMCdb.
+  Amsterdam uses CVVH (Continuous Veno-Venous Hemofiltration) as its primary CRRT modality.
+  No dialysate flow rate is available (no CVVHD/CVVHDF).
+  Two eras of data with minimal overlap (3 admissions):
+    - Old system (~438 admissions): items 12444, 12452
+    - MFT/Multifiltrate system (~632 admissions): items 14848-14850, 20710, 20716
+  Total ~1,090 unique CRRT admissions.
+
+source:
+  table: "admissions.csv"
+
+# ── CRRT numeric parameters (numericitems) ──
+# All rates are already in CLIF-compatible units (ml/min for blood flow, ml/hr for others).
+# No conversion needed.
+numericitems:
+  source_table: "numericitems.csv"
+  timestamp_column: "measuredat"
+  items:
+    # ── Blood flow rate (ml/min) ──
+    - { itemid: 14850, item: "MFT_Bloedflow (ingesteld)",            clif_column: "blood_flow_rate",                   conversion_factor: 1.0 }  # MFT era, 635 adm, 1.9M rows
+    - { itemid: 12444, item: "Bloedflow ingesteld",                   clif_column: "blood_flow_rate",                   conversion_factor: 1.0 }  # Old era, 441 adm, 70K rows
+
+    # ── Pre-filter replacement fluid rate (ml/hr) ──
+    - { itemid: 20710, item: "MFT_Predilutieflow (ingesteld)",       clif_column: "pre_filter_replacement_fluid_rate",  conversion_factor: 1.0 }  # MFT pre-dilution, 120 adm
+    - { itemid: 14848, item: "MFT_Substituaat (ingesteld)",           clif_column: "pre_filter_replacement_fluid_rate",  conversion_factor: 1.0 }  # MFT total substitution (when no pre/post split), 519 adm
+    - { itemid: 12452, item: "Substitutieflow ingesteld",             clif_column: "pre_filter_replacement_fluid_rate",  conversion_factor: 1.0 }  # Old era combined substitution, 439 adm
+
+    # ── Post-filter replacement fluid rate (ml/hr) ──
+    - { itemid: 20716, item: "MFT_Postdilutieflow (ingesteld)",      clif_column: "post_filter_replacement_fluid_rate", conversion_factor: 1.0 }  # MFT post-dilution, 119 adm
+
+    # ── Ultrafiltration out (ml/hr) ──
+    - { itemid: 14849, item: "MFT_Ultrafiltratie (ingesteld)",        clif_column: "ultrafiltration_out",               conversion_factor: 1.0 }  # MFT era, 626 adm, 1.9M rows
+    # Note: Old-era UF items (8805, 12091) are cumulative volumes (ml), not flow rates (ml/hr) → not mapped.
+
+    # ── Dialysate flow rate ──
+    # Not available in AmsterdamUMCdb. Amsterdam uses CVVH (hemofiltration), not CVVHD (hemodialysis).
+
+# ── CRRT mode ──
+# Amsterdam's CRRT is exclusively CVVH. No dialysate is used.
+# The listitems modality (20542) only distinguishes dilution mode (Pre vs Pre+Post), not CRRT modality.
+crrt_mode:
+  default_category: "cvvh"
+  default_name: "CVVH"
+
+# ── Dialysis machine ──
+# MFT items (14848-14850, 20710, 20716) come from the Fresenius Multifiltrate machine.
+# Older items (12444, 12452) have no specific machine name.
+machine_name:
+  mft_itemids: [14848, 14849, 14850, 20710, 20716]
+  mft_name: "Multifiltrate"
+
+# ── Not mapped ──
+# 8805  CVVH Onttrokken (cumulative UF volume ml, not flow rate)
+# 12091 CVVH-Vochtverlies stand (cumulative fluid loss ml)
+# 12460 Bloedflow (observed, not set - fewer rows per admission)
+# 12461 Substitutieflow (observed, not set)
+# 10735 Substitutie-flow (older observed substitution flow)
+# 8806  Hemodialyse onttrekken (intermittent HD, not CRRT)
+# 16363 Hemodialyse (intermittent HD processitem, not CRRT)

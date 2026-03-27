@@ -17,8 +17,8 @@ clif_tables:
   medication_admin_continuous: 1
   medication_admin_intermittent: 1
   patient_assessments: 1
-  position: 0
-  crrt_therapy: 0
+  position: 1
+  crrt_therapy: 1
   ecmo_mcs: 1
   code_status: 1
 
