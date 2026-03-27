@@ -12,6 +12,7 @@ from clif_etl.transformers.medication_admin_intermittent import MedicationAdminI
 from clif_etl.transformers.patient import PatientTransformer
 from clif_etl.transformers.patient_assessments import PatientAssessmentsTransformer
 from clif_etl.transformers.patient_procedures import PatientProceduresTransformer
+from clif_etl.transformers.code_status import CodeStatusTransformer
 from clif_etl.transformers.ecmo_mcs import EcmoMcsTransformer
 from clif_etl.transformers.respiratory_support import RespiratorySupportTransformer
 from clif_etl.transformers.vitals import VitalsTransformer
@@ -31,6 +32,7 @@ TRANSFORMER_REGISTRY = {
     "medication_admin_continuous": MedicationAdminContinuousTransformer,
     "medication_admin_intermittent": MedicationAdminIntermittentTransformer,
     "ecmo_mcs": EcmoMcsTransformer,
+    "code_status": CodeStatusTransformer,
 }
 
 

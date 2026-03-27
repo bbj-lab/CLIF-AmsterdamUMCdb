@@ -1,0 +1,26 @@
+clif_table: "code_status"
+description: >
+  Code status / resuscitation policy from AmsterdamUMCdb.
+  Source: listitems.csv itemid 10673 "Beleid" (Dutch for "Policy").
+  15,762 entries across 6,898 admissions. Many admissions have multiple entries
+  reflecting code status changes over time.
+
+source:
+  table: "admissions.csv"
+
+listitems:
+  source_table: "listitems.csv"
+  code_status_itemid: 10673
+  # Amsterdam "Beleid" values → CLIF code_status_category
+  # I   = Yes CPR (full resuscitation)
+  # II  = No CPR / DNAR (do not attempt resuscitation)
+  # III = Comfort Care Only (allow natural death)
+  value_map:
+    "I": "Full"
+    "II": "DNAR"
+    "III": "AND"
+  # code_status_name (free text provenance)
+  name_map:
+    "I": "Beleid I - Reanimeren (Yes CPR)"
+    "II": "Beleid II - Niet reanimeren (No CPR)"
+    "III": "Beleid III - Comfort (Comfort Care Only)"
