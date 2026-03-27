@@ -19,7 +19,7 @@ clif_tables:
   patient_assessments: 1
   position: 0
   crrt_therapy: 0
-  ecmo_mcs: 0
+  ecmo_mcs: 1
 
 # Range handling for Amsterdam grouped/binned columns.
 # strategy: midpoint | lower_bound | upper_bound | null

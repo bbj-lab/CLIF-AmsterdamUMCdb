@@ -1,0 +1,47 @@
+clif_table: "ecmo_mcs"
+description: >
+  ECMO (Extracorporeal Membrane Oxygenation) and MCS (Mechanical Circulatory Support)
+  device parameters from AmsterdamUMCdb.
+  ECMO: 2 admissions with VA ECMO — 4 core numeric parameters mapped.
+  IABP: 466 admissions — presence intervals from processitems (no numerics map to CLIF columns).
+  Not available in Amsterdam: Impella, LVAD, CentriMag, TandemHeart, HeartWare, HMII/HMIII.
+
+source:
+  table: "admissions.csv"
+
+# ── ECMO numeric parameters (numericitems) ──
+# 8 additional ECMO items not mapped (no CLIF column):
+#   20650 Part (arterial pressure), 20651 Pven (venous pressure),
+#   20652 Pint (pre-membrane pressure), 20654 Tart (arterial temp),
+#   20655 Tven (venous temp), 20658 Veneuze saturatie (SvO2),
+#   20659 Hb, 20661 Ht
+numericitems:
+  source_table: "numericitems.csv"
+  timestamp_column: "measuredat"
+  items:
+    - { itemid: 20648, item: "ECMO - Bloedflow",            clif_column: "flow",        conversion_factor: 1.0 }   # L/min
+    - { itemid: 20649, item: "ECMO - Pomp rotaties (RPM)",  clif_column: "device_rate", conversion_factor: 1.0 }   # RPM
+    - { itemid: 20657, item: "ECMO - Gasflow",              clif_column: "sweep",       conversion_factor: 1.0 }   # L/min
+    - { itemid: 20656, item: "ECMO - FiO2",                 clif_column: "fdO2",        conversion_factor: 0.01 }  # % → fraction
+
+# ── ECMO type (listitems) ──
+listitems:
+  source_table: "listitems.csv"
+  ecmo_type_itemid: 20662
+  type_map:
+    "VA ECMO": "VA_ECMO"
+    "VV ECMO": "VV_ECMO"   # not in data but future-proof
+
+# ── IABP intervals (processitems) ──
+processitems:
+  source_table: "processitems.csv"
+  iabp_itemids: [10430, 9164]
+  # IABP numerics (8649 Systole, 8655 Augmentatie, 12440-12443 BP/HF)
+  # are patient vitals while on IABP, not device settings — not mapped.
+
+# ── device_category → mcs_group mapping ──
+device_category_to_mcs_group:
+  VA_ECMO: "ECMO"
+  VV_ECMO: "ECMO"
+  VAV_ECMO: "ECMO"
+  IABP: "IABP"
