@@ -50,10 +50,12 @@ class OutputTransformer(BaseTransformer):
         # Join mapping
         lf = lf.join(mapping_df, on="itemid", how="inner")
 
-        # Output volume (ml), filter out non-positive values
+        # Output volume (ml). Keep zeros: a recorded 0 ml means no urine was produced
+        # (e.g. anuria), which is different from a missing measurement.
+        # Drop nulls and negative values.
         lf = lf.with_columns(
             pl.col("value").cast(pl.Float64).alias("output_volume")
-        ).filter(pl.col("output_volume") > 0)
+        ).filter(pl.col("output_volume") >= 0)
 
         # Join admission lookup
         lf = lf.join(

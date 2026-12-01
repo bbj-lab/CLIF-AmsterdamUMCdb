@@ -61,6 +61,20 @@ drugitems:
     114: "iv"   # Voeding Enteraal (rare for continuous)
     63: "iv"    # Voeding Enteraal oud
 
+  # med_dose_unit = dose unit [+ "/kg" if doserateperkg = 1] [+ "/" + time unit of doserateunit].
+  # For continuous rows drugitems.dose is a rate: the official AmsterdamUMCdb
+  # vasopressors_inotropes.sql also reads doserateperkg + doserateunitid this way.
+  # Target spellings are the ones clifpy's unit parser recognises (mcg, mg, g, ml, u; /hr, /min).
+  # Units not listed here (mg, g, ml) pass through unchanged.
+  dose_unit_map:
+    "µg": "mcg"    # µg (U+00B5 micro sign) = microgram
+    "μg": "mcg"    # μg (U+03BC Greek mu), same meaning
+    "IE": "u"      # IE = internationale eenheden (international units)
+  dose_rate_time_map:
+    "uur": "hr"    # uur = hour
+    "min": "min"   # min = minute
+    "dag": "day"   # dag = day; kept as recorded (clifpy's converter only parses /hr and /min)
+
   items:
     # ── VASOACTIVES ──
     - { itemid: 7229,  item: "Noradrenaline (Norepinefrine)", med_category: "norepinephrine", med_group: "vasoactives" }

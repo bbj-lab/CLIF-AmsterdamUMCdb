@@ -76,6 +76,8 @@ class CrrtTherapyTransformer(BaseTransformer):
         items = ni_config["items"]
         item_ids = [e["itemid"] for e in items]
 
+        # _priority is the item's position in the YAML list: when several items
+        # feed the same CLIF column at the same timestamp, the earliest-listed wins.
         mapping_df = pl.DataFrame(
             {
                 "itemid": [e["itemid"] for e in items],
@@ -83,6 +85,7 @@ class CrrtTherapyTransformer(BaseTransformer):
                 "conversion_factor": [
                     float(e.get("conversion_factor", 1.0)) for e in items
                 ],
+                "_priority": list(range(len(items))),
             }
         ).lazy()
 
@@ -106,15 +109,24 @@ class CrrtTherapyTransformer(BaseTransformer):
             )
         )
 
-        # Pivot: group by (admissionid, measuredat), conditional first() per column
-        agg_exprs = [
-            pl.col("converted_value")
-            .filter(pl.col("clif_column") == col)
-            .first()
-            .alias(col)
-            for col in NUMERIC_CLIF_COLUMNS
-            if col != "dialysate_flow_rate"  # not in source data
-        ]
+        # Pivot: group by (admissionid, measuredat), one value per CLIF column.
+        # Several items can feed one column at the same timestamp (e.g. MFT
+        # pre-dilution flow vs total substitution flow), so pick deterministically:
+        # skip nulls, prefer the lowest _priority (earliest YAML entry), and break
+        # ties between duplicate rows of the same item by taking the lowest value.
+        # Two min() aggregations select the value without sorting each group.
+        agg_exprs = []
+        for col in NUMERIC_CLIF_COLUMNS:
+            if col == "dialysate_flow_rate":  # not in source data
+                continue
+            candidate = (pl.col("clif_column") == col) & pl.col("converted_value").is_not_null()
+            best_priority = pl.col("_priority").filter(candidate).min()
+            agg_exprs.append(
+                pl.col("converted_value")
+                .filter(candidate & (pl.col("_priority") == best_priority))
+                .min()
+                .alias(col)
+            )
 
         return lf.group_by("admissionid", "measuredat").agg(agg_exprs)
 

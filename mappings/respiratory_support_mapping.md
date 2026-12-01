@@ -40,13 +40,13 @@ format across 3 source tables, requiring a pivot transformation.
 | resp_rate_set | 12283 | Adem Frequentie (Set) (Servo) | 15.6M | none (/min) |
 | resp_rate_set | 12287 | SIMV Frequentie (Set) (Servo) | 1.9M | none (/min) |
 | pressure_control_set | 12285 | PC boven PEEP (Set) (Servo) | 4.1M | none (cmH2O) |
-| pressure_control_set | 8852 | Pmax (Evita) | 918K | none (mbar ≈ cmH2O) |
+| *(not mapped; was pressure_control_set)* | 8852 | Pmax (Evita) | 57.5K | Pressure limit, not a pressure-control level: median 39 mbar vs 14 cmH2O for 12285 |
 | pressure_support_set | 12286 | PS boven PEEP (Set) (Servo) | 10.8M | none (cmH2O) |
-| pressure_support_set | 8856 | Flow trigger ASB (Evita) | 267K | none |
+| *(not mapped; was pressure_support_set)* | 8856 | Flow trigger ASB (Evita) | 45.4K | Flow-trigger sensitivity in l/min (median 1), not a pressure |
 | flow_rate_set | 8849 | Insp. Flow max (Evita) | 267K | none (l/min) |
-| peak_inspiratory_pressure_set | 12293 | Backup druk (Set) (Servo) | 10.1M | none (cmH2O) |
-| inspiratory_time_set | 9532 | Tinspiratie (Evita) | 133K | none (seconds) |
-| inspiratory_time_set | 12297 | T peep (Set) (Servo) | 15.6M | none (seconds) |
+| *(not mapped; was peak_inspiratory_pressure_set)* | 12293 | Backup druk (Set) (Servo) | 10.1M | Apnea-backup pressure, not the set peak pressure; the column is now unpopulated |
+| inspiratory_time_set | 9532 | Tinspiratie (Evita) | 56.3K | none (seconds) |
+| *(not mapped; was inspiratory_time_set)* | 12297 | T peep (Set) (Servo Bi-Vent) | 10.2K | Time at the low (PEEP) pressure level, i.e. the expiratory phase |
 | peep_set | 8862 | PEEP/CPAP (Evita) | 975K | none (mbar ≈ cmH2O) |
 | peep_set | 12284 | PEEP (Set) (Servo) | 15.6M | none (cmH2O) |
 
@@ -68,6 +68,14 @@ format across 3 source tables, requiring a pivot transformation.
 | minute_vent_obs | 12273 | Exp. minuut volume (Servo) | 15.6M | none (liters) |
 | minute_vent_obs | 12276 | Insp. Minuut volume (Servo) | 15.6M | none (liters) |
 | mean_airway_pressure_obs | 12278 | Mean luchtweg druk (Servo) | 15.6M | none (cmH2O) |
+
+Row counts for 8852, 8856, 9532, 12293 and 12297 were re-measured on the full dataset (2026-12-01). The other counts have not been re-audited.
+
+### Precedence when items collide
+
+Several items can fill the same column at the same `(admissionid, measuredat)`. The item listed first in `respiratory_support.yaml` wins. Null values are skipped, and duplicate rows of a single item resolve to the lowest value.
+
+This matters most for the Servo observations. Expiratory and inspiratory tidal volume (12275, 12277) are both present at about 15.6M timestamps and differ at 98% of them (median 19 mL; 10% differ by more than 107 mL). Minute volume (12273, 12276) behaves the same way. The expiratory values are listed first and are therefore used.
 
 ---
 

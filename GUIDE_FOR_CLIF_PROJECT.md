@@ -85,6 +85,7 @@ Rules:
 
 -   Transformers read legacy CSV files directly, including the large `numericitems.csv` file.
 -   `numericitems.zip` must be extracted before running the pipeline.
+-   The text-bearing CSVs are Windows-1252, but the pipeline reads UTF-8. Run `scripts/convert_to_utf8.py` once beforehand. Otherwise characters such as `µ` and `ë` become `�` (e.g. dose unit `�g`).
 -   Source and output paths come from `config.yaml`.
 -   The current writer always writes Parquet even though `output_format` is configurable.
 
@@ -141,11 +142,11 @@ No general physiological or laboratory outlier filtering is currently applied. D
 | `hospitalization` | Represents an ICU/MC episode, not the complete hospital encounter; age is range-derived. |
 | `adt` | ICU/MC-centered with inferred, open-ended destination rows; not a complete movement feed. |
 | `vitals` | Weight and height are range-derived; continuous values are not clinically range-filtered. |
-| `labs` | Only mapped numeric results are included; order, collection, and result times all use `measuredat`. |
+| `labs` | Only mapped numeric results are included; order, collection, and result times all use `measuredat`; all blood gases are labelled arterial, although about 4% are venous or mixed venous (specimen source in `freetextitems` 11646 is not yet used). |
 | `hospital_diagnosis` | Uses APACHE/NICE-derived custom codes, not ICD codes; present-on-admission is assumed. |
 | `patient_procedures` | Requires the ignored local AMSTEL mapping; unmapped items are dropped and one-to-many mappings can duplicate source events. |
-| `respiratory_support` | Device and mode coverage is incomplete; HFNC is not reliably distinguishable and exact-time joins can leave fields null. |
-| `medication_admin_continuous` | Curated medication subset; dose units are not normalized and stop events are not emitted. |
+| `respiratory_support` | Device and mode coverage is incomplete; HFNC is not reliably distinguishable and exact-time joins can leave fields null; when several items feed one column at a timestamp, the first-listed YAML item wins; `peak_inspiratory_pressure_set` is not populated. |
+| `medication_admin_continuous` | Curated medication subset; dose-rate units are composed from the source (e.g. `mg/hr`, `mcg/kg/min`) but not normalized, and stop events are not emitted. |
 | `medication_admin_intermittent` | Curated medication subset; dose units are not normalized. |
 | `patient_assessments` | Covers GCS, RASS, VAS, CAM-ICU, and BPS; component totals require matching timestamps and Braden is not mapped. |
 | `position` | Represents prone versus not-prone only. |

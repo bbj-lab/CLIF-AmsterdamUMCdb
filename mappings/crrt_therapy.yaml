@@ -14,6 +14,9 @@ source:
 # ── CRRT numeric parameters (numericitems) ──
 # All rates are already in CLIF-compatible units (ml/min for blood flow, ml/hr for others).
 # No conversion needed.
+# ORDER MATTERS: when several items feed the same CLIF column at the same
+# (admissionid, measuredat), the item listed first wins. For example, MFT pre-dilution
+# flow (20710) is preferred over MFT total substitution flow (14848).
 numericitems:
   source_table: "numericitems.csv"
   timestamp_column: "measuredat"

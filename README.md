@@ -1,8 +1,6 @@
 # AmsterdamUMCdb to CLIF ETL Pipeline
 
-![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue) ![uv](https://img.shields.io/badge/uv-package%20manager-blueviolet) ![CLIF 2.1](https://img.shields.io/badge/CLIF-2.1-green) ![AmsterdamUMCdb 1.0.2](https://img.shields.io/badge/AmsterdamUMCdb-1.0.2-orange)
-
-This repository provides an ELT pipeline to transform the [AmsterdamUMCdb](https://amsterdammedicaldatascience.nl/amsterdamumcdb/) v1.0.2 (legacy CSV format) into the [Common Longitudinal ICU data Format (CLIF)](https://clif-icu.com/) v2.1.
+This repository provides an ELT pipeline to transform the [AmsterdamUMCdb](https://amsterdammedicaldatascience.nl/amsterdamumcdb/) version Rembrandt (legacy CSV format) into the [Common Longitudinal ICU data Format (CLIF)](https://clif-icu.com/) v2.1.
 
 AmsterdamUMCdb contains data from 23,106 ICU and high dependency unit admissions from 20,109 patients (2003-2016) at Amsterdam University Medical Centers.
 
@@ -13,44 +11,46 @@ AmsterdamUMCdb contains data from 23,106 ICU and high dependency unit admissions
 -   [Getting Started](#getting-started)
 -   [Prerequisites](#prerequisites)
 -   [Usage](#usage)
+-   [Troubleshooting](#troubleshooting)
 -   [Output](#output)
 -   [Data Notes](#data-notes)
 -   [Adding New Tables](#adding-new-tables)
 -   [Resources](#resources)
 -   [CLIF 2.1 Table Progress](#clif-21-table-progress)
 
-## Getting Started {#getting-started}
+## Getting Started
 
-To run the pipeline, ensure you have the prerequisites below, then follow the [Usage](#usage) instructions.
+Check the [Prerequisites](#prerequisites), then follow the [Usage](#usage) steps in order. Steps 1–5 only need to be done once; after that, a run is step 6.
 
-For mapping decisions, see the per-table YAML files in `mappings/` which document every source column, value map, and English translation.
+Before changing the ETL or interpreting its output, read [GUIDE_FOR_CLIF_PROJECT.md](GUIDE_FOR_CLIF_PROJECT.md). The per-table YAML files in `mappings/` document every source column, value map, and English translation, and [CHANGES.md](CHANGES.md) records changes to the mappings and the reasons for them.
 
-## Prerequisites {#prerequisites}
+## Prerequisites
 
-Before running the pipeline, ensure you have:
-
--   **AmsterdamUMCdb access**: Request access at [amsterdammedicaldatascience.nl](https://amsterdammedicaldatascience.nl/amsterdamumcdb/)
--   **AmsterdamUMCdb v1.0.2 CSV files** (legacy format, not OMOP) downloaded to a local directory
--   **Python 3.12+** and **Git** installed
+-   **AmsterdamUMCdb access**: request access at [amsterdammedicaldatascience.nl](https://amsterdammedicaldatascience.nl/amsterdamumcdb/), then download the **version Rembrandt legacy CSV files** (not the OMOP version).
+-   **[uv](https://docs.astral.sh/uv/getting-started/installation/) and Git**: uv installs Python 3.12 for the project if you don't already have it.
 -   **Disk space**:
-    -   \~80 GB for extracted AmsterdamUMCdb CSV files, plus space for downloaded archives if retained
-    -   \~1.1 GB for the current 16 CLIF output tables
+    -   \~88 GB for the source data: 84 GB of extracted CSVs (`numericitems.csv` alone is 80 GB) plus 4 GB of originals kept by the UTF-8 conversion
+    -   \~16 GB more while extracting `numericitems`; you can delete the archives afterwards
+    -   \~1.1 GB for the 16 CLIF output tables
+-   **Memory**: in testing on a 24 GB machine, building every table except `vitals` peaked at about 14 GB of memory. `vitals` holds an estimated 14 GB in memory before it is written, so with 24 GB of RAM or less build it on its own (step 6).
 
-## Usage {#usage}
+## Usage
 
 ### 1. Clone and install
 
 ``` bash
-git clone https://github.com/<your-org>/CLIF-AmsterdamUMCdb.git
+git clone https://github.com/bbj-lab/CLIF-AmsterdamUMCdb.git
 cd CLIF-AmsterdamUMCdb
 uv sync
 ```
 
-### 2. Place source data
+`uv sync` creates `.venv/` with the locked package versions. Run all later commands from the repository folder.
 
-Copy or symlink the AmsterdamUMCdb v1.0.2 CSV files into `AmesDB/`. Extract `numericitems.zip` first because the pipeline reads `numericitems.csv` directly:
+### 2. Add the source data
 
-```         
+Create `AmesDB/` in the repository folder. Copy the AmsterdamUMCdb version Rembrandt CSV files into it, or symlink them using absolute paths:
+
+``` text
 AmesDB/
   admissions.csv
   drugitems.csv
@@ -61,46 +61,125 @@ AmesDB/
   processitems.csv
 ```
 
-The `patient_procedures` transformer also requires the AMSTEL procedure mapping at `ref/AMSTEL/data/mappings/procedureorderitems_item.usagi.csv`.
-
-### 3. Configure
-
-Edit `config.yaml` to customize:
-
-``` yaml
-# Enable/disable specific CLIF tables (1=enabled, 0=disabled)
-clif_tables:
-  patient: 1
-  hospitalization: 1
-  adt: 1
-  vitals: 1
-  labs: 1
-  # ...
-
-# Paths
-input_path: "./AmesDB"
-output_path: "./output"
-
-# Range handling strategy for binned columns (midpoint | lower_bound | upper_bound | null)
-range_handling:
-  age:
-    strategy: "midpoint"
-```
-
-### 4. Run the pipeline
+`numericitems` comes as a zip file inside another zip file, and the inner file has the same name as the download. Extract the outer archive into its own folder, then extract the inner one into `AmesDB/`:
 
 ``` bash
-# Run all enabled tables
-uv run main.py --config config.yaml
+mkdir numericitems_outer
+unzip /path/to/numericitems.zip -d numericitems_outer
+unzip numericitems_outer/numericitems.zip -d AmesDB
+rm -r numericitems_outer        # optional: frees 8 GB
+```
 
-# Run specific tables only
-uv run main.py --config config.yaml --tables patient hospitalization
+Check that `AmesDB/numericitems.csv` exists and is 80,177,836,504 bytes. If `unzip` reports "zipfile corrupt", or Archive Utility can't open the download, the file isn't damaged; see [Troubleshooting](#troubleshooting).
 
-# Validate config and mappings without running transforms
+### 3. Add the AMSTEL procedure mapping
+
+`patient_procedures` maps procedure orders to SNOMED codes using a file from the [AMSTEL](https://github.com/AmsterdamUMC/AMSTEL) project (MIT license). If `ref/AMSTEL/data/mappings/procedureorderitems_item.usagi.csv` is not already present, download the version this pipeline was tested with:
+
+``` bash
+mkdir -p ref/AMSTEL/data/mappings
+curl -L -o ref/AMSTEL/data/mappings/procedureorderitems_item.usagi.csv \
+  https://raw.githubusercontent.com/AmsterdamUMC/AMSTEL/25c58a1ca506963fddafe8814c08672593ad3c74/data/mappings/procedureorderitems_item.usagi.csv
+```
+
+### 4. Convert the text files to UTF-8
+
+The legacy CSVs store characters such as µ and ë in the Windows-1252 encoding, but the pipeline reads UTF-8. Without this step those characters appear as `�` in the output (see [Encoding](#encoding)). Run it once:
+
+``` bash
+uv run python scripts/convert_to_utf8.py AmesDB --dry-run   # report what would change
+uv run python scripts/convert_to_utf8.py AmesDB
+```
+
+The script converts five files in place, which takes about a minute, and keeps the originals in `AmesDB/original_cp1252/`. If you symlinked the files, your originals are left untouched and converted copies are written to `AmesDB/`. Running the script again is safe: files that are already converted are skipped.
+
+### 5. Configure
+
+The defaults in `config.yaml` match the layout above, so usually nothing needs to change. Relative paths are resolved from the folder that contains `config.yaml`.
+
+| Setting | Default | What it controls |
+|---|---|---|
+| `input_path` | `./AmesDB` | Folder with the source CSVs |
+| `output_path` | `./output` | Where the Parquet and summary files are written; created if missing |
+| `clif_tables` | every table `1` | Set a table to `0` to skip it |
+| `range_handling` | `midpoint` | How binned age, weight and height become numbers: `midpoint`, `lower_bound`, `upper_bound` or `null`; see [Range Columns](#range-columns) |
+
+`output_format` is currently ignored: the output is always Parquet.
+
+### 6. Run the pipeline
+
+First check the setup. `--dry-run` only loads `config.yaml` and the mapping files; it doesn't read any data:
+
+``` bash
 uv run main.py --config config.yaml --dry-run
 ```
 
-## Output {#output}
+Then build all enabled tables:
+
+``` bash
+uv run main.py --config config.yaml
+```
+
+Tables are built one at a time in the order listed in `config.yaml`, and each is written as soon as it is finished. `vitals` comes fourth and needs the most memory; if it fails, none of the tables after it are built. With 24 GB of RAM or less, build everything else first and `vitals` last:
+
+``` bash
+uv run main.py --config config.yaml --tables patient hospitalization adt labs hospital_diagnosis patient_procedures respiratory_support medication_admin_continuous medication_admin_intermittent patient_assessments position crrt_therapy ecmo_mcs code_status output
+uv run main.py --config config.yaml --tables vitals
+```
+
+Names given to `--tables` must match the names under `clif_tables` exactly. Misspelled names are skipped without an error, so check the `Enabled CLIF tables` line at the start of the log. Re-running a table overwrites its previous output.
+
+Most of the run time goes into reading the 80 GB `numericitems.csv`, which takes 2–3 minutes per pass on a recent laptop. On an Apple M5 Pro with 24 GB of RAM, all tables except `vitals` took about 12 minutes. Polars deprecation warnings in the log are expected and harmless.
+
+### 7. Check the output
+
+Each table produces `output/clif_<table>.parquet` and a descriptive `output/clif_<table>_summary.csv`. The log prints each table's row count; compare these with the [Output](#output) table. To list the counts later:
+
+``` bash
+uv run python -c "import glob, polars as pl; [print(f'{f}: {pl.scan_parquet(f).select(pl.len()).collect().item():,}') for f in sorted(glob.glob('output/clif_*.parquet'))]"
+```
+
+The source and output files contain patient-level data covered by your AmsterdamUMCdb data use agreement. `AmesDB/` and `output/` are excluded from git; don't commit or share them.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `FileNotFoundError: Input path does not exist` | `input_path` in `config.yaml` doesn't point at the folder with the CSVs |
+| `unzip` reports "start of central directory not found; zipfile corrupt", or Archive Utility can't open `numericitems.zip` | The archive is intact but has a known defect; see "numericitems.zip won't open" below |
+| `No such file or directory` for `procedureorderitems_item.usagi.csv` | The AMSTEL mapping is missing; see step 3 |
+| Text columns contain `�`, e.g. dose unit `�g` | Step 4 wasn't run; run it, then rebuild the affected tables |
+| The log shows `Enabled CLIF tables: []` and nothing is built | The names passed to `--tables` don't match `config.yaml` |
+| The machine becomes very slow, or the process is killed, during `vitals` | Not enough memory; close other applications and build `vitals` on its own |
+
+### numericitems.zip won't open
+
+The download is not damaged. The outer archive's ZIP64 end record says the archive spans 0 disks, where the format requires 1, and the archive is compressed with Deflate64. Info-ZIP `unzip` (the `unzip` command on macOS and Linux) rejects it because of the disk count. Archive Utility, `ditto` and `bsdtar` can't decompress Deflate64 at all.
+
+Correcting that one byte lets `unzip` extract the archive. The snippet below checks the file's layout first and changes nothing if the layout is unexpected or already correct:
+
+``` bash
+python3 - /path/to/numericitems.zip <<'EOF'
+import os, sys
+path = sys.argv[1]
+size = os.path.getsize(path)
+with open(path, "r+b") as f:
+    f.seek(size - 42)
+    locator = f.read(20)          # ZIP64 end-of-central-directory locator
+    eocd_signature = f.read(4)    # end-of-central-directory record follows it
+    if locator[:4] != b"PK\x06\x07" or eocd_signature != b"PK\x05\x06":
+        sys.exit("Unexpected archive layout; nothing changed.")
+    if locator[16:20] != b"\x00\x00\x00\x00":
+        sys.exit("Disk count is already set; nothing to fix.")
+    f.seek(size - 26)
+    f.write(b"\x01")              # total number of disks: 0 -> 1
+    print("Fixed the ZIP64 disk count; now extract with unzip.")
+EOF
+```
+
+Then extract as in step 2.
+
+## Output
 
 Generated Parquet files are written to `output/`:
 
@@ -110,26 +189,26 @@ Generated Parquet files are written to `output/`:
 | `clif_hospitalization.parquet` | 23,106 | \~228 KB | Admission/discharge records |
 | `clif_adt.parquet` | 42,298 | \~436 KB | ICU/MC locations and selected post-ICU destinations |
 | `clif_vitals.parquet` | 223,042,392 | \~628 MB | Weight, height, and continuous vital signs |
-| `clif_labs.parquet` | 10,248,660 | \~83 MB | Mapped numeric laboratory results |
+| `clif_labs.parquet` | 9,610,074 | \~73 MB | Mapped numeric laboratory results |
 | `clif_hospital_diagnosis.parquet` | 185,854 | \~360 KB | APACHE/NICE diagnosis records |
 | `clif_patient_procedures.parquet` | 2,124,513 | \~11 MB | SNOMED-mapped procedure orders |
-| `clif_respiratory_support.parquet` | 16,464,183 | \~258 MB | Respiratory devices, modes, and parameters |
-| `clif_medication_admin_continuous.parquet` | 1,161,296 | \~12 MB | Curated continuous medications |
+| `clif_respiratory_support.parquet` | 16,458,868 | \~255 MB | Respiratory devices, modes, and parameters |
+| `clif_medication_admin_continuous.parquet` | 1,161,296 | \~11 MB | Curated continuous medications |
 | `clif_medication_admin_intermittent.parquet` | 663,161 | \~5.9 MB | Curated intermittent medications |
 | `clif_patient_assessments.parquet` | 1,415,874 | \~7.4 MB | GCS, RASS, VAS, CAM-ICU, and BPS assessments |
 | `clif_position.parquet` | 1,059,872 | \~4.4 MB | Prone/not-prone observations |
 | `clif_crrt_therapy.parquet` | 2,019,666 | \~15 MB | CVVH therapy parameters |
 | `clif_ecmo_mcs.parquet` | 749 | \~12 KB | ECMO and IABP observations |
 | `clif_code_status.parquet` | 15,762 | \~88 KB | Full code, DNAR, and AND status |
-| `clif_output.parquet` | 1,645,441 | \~9.5 MB | Urine output measurements |
+| `clif_output.parquet` | 1,674,310 | \~9.5 MB | Urine output measurements |
 
-These counts and sizes are from a full local pipeline run and may change as mappings evolve. Each Parquet file has a companion `clif_<table>_summary.csv` with descriptive counts, value frequencies, and numeric ranges. Source labels are retained where the corresponding CLIF table provides a name field, but naming and provenance vary by table.
+These counts and sizes are from a full local pipeline run and may change as mappings evolve. The rows for `labs`, `respiratory_support`, `medication_admin_continuous` and `output` were updated on 2026-12-01 after the changes recorded in [CHANGES.md](CHANGES.md). Each Parquet file has a companion `clif_<table>_summary.csv` with descriptive counts, value frequencies, and numeric ranges. Source labels are retained where the corresponding CLIF table provides a name field, but naming and provenance vary by table.
 
 ### Validation status
 
 The generated summaries are descriptive, not pass/fail validation. The repository does not yet include automated CLIF schema, category, referential-integrity, or clinical-range tests. Several implemented tables intentionally cover only source concepts currently mapped below.
 
-## Data Notes {#data-notes}
+## Data Notes
 
 ### Timestamps
 
@@ -141,6 +220,12 @@ All AmsterdamUMCdb timestamps across all tables are **global per patient** — m
 | `2010-2016` | `2010-01-01` |
 
 Timestamps across different patients are **not directly comparable**. Negative timestamps are valid (pre-admission lab results).
+
+### Encoding
+
+The legacy CSVs of AmsterdamUMCdb version Rembrandt store non-ASCII characters (µ, ë, é, ï, è, …) as Windows-1252 bytes, but the pipeline reads CSVs as UTF-8. Without conversion these characters become `�` in the output: for example, the dose unit `µg` becomes `�g` and `Geïntubeerd` becomes `Ge�ntubeerd`. Codes and numeric values are unaffected.
+
+`scripts/convert_to_utf8.py` converts `drugitems`, `listitems`, `freetextitems`, `procedureorderitems` and `processitems` in place. It refuses files with mixed encodings, skips files that are already UTF-8, and keeps the originals in `AmesDB/original_cp1252/`. `admissions.csv` is plain ASCII. `numericitems.csv` is not converted because the pipeline reads only its numeric columns.
 
 ### Dutch Terminology
 
@@ -157,13 +242,13 @@ AmsterdamUMCdb uses Dutch medical terminology. All mappings include English tran
 
 ### Range Columns
 
-Age, weight, and height are stored as binned ranges (e.g., `"60-69"`, `"80+"`, `"59-"`). The `range_handling` config controls extraction strategy (midpoint, lower bound, upper bound, or null).
+Age, weight, and height are stored as binned ranges (e.g., `"60-69"`, `"80+"`, `"59-"`). The `range_handling` config controls extraction strategy (midpoint, lower bound, upper bound, or null). Open-ended bins currently use their boundary, so `80+` becomes 80 and `59-` becomes 59. The `open_high_add` and `open_low_subtract` settings in `config.yaml` are not applied yet.
 
 ### Race/Ethnicity/Language
 
 Not collected in AmsterdamUMCdb (Dutch single-center hospital). Set to `"Unknown"` in CLIF output.
 
-## Adding New Tables {#adding-new-tables}
+## Adding New Tables
 
 1.  Create `mappings/<table>.yaml` with source columns, value maps, and `_name` maps
 2.  Create `clif_etl/transformers/<table>.py` extending `BaseTransformer`
@@ -172,7 +257,7 @@ Not collected in AmsterdamUMCdb (Dutch single-center hospital). Set to `"Unknown
 
 See existing mapping YAMLs and transformers for the pattern.
 
-## Resources {#resources}
+## Resources
 
 -   [CLIF Website & Data Dictionary](https://clif-icu.com/)
 -   [CLIF mCIDE Categories](https://clif-icu.com/mCIDE)
@@ -190,18 +275,18 @@ See existing mapping YAMLs and transformers for the pattern.
 | 2 | `hospitalization` | Implemented | admissions.csv | Admission/discharge times, binned age, admission type, and discharge category |
 | 3 | `adt` | Implemented | admissions.csv | ICU/MC locations and selected post-ICU destinations; not a complete movement feed |
 | 4 | `vitals` | Implemented | admissions.csv + numericitems.csv | Weight/height ranges plus heart rate, blood pressure, SpO2, respiratory rate, and temperature; no clinical-range filtering |
-| 5 | `labs` | Implemented | numericitems.csv | 69 numeric lab mappings with unit conversions; order, collection, and result times all use `measuredat` |
+| 5 | `labs` | Implemented | numericitems.csv | 71 numeric lab mappings with unit conversions, including kPa blood gases converted to mmHg; order, collection, and result times all use `measuredat`; blood-gas specimen type (arterial or venous) is not yet used |
 | 6 | `hospital_diagnosis` | Implemented | listitems.csv | APACHE/NICE custom codes rather than ICD codes |
 | 7 | `patient_procedures` | Implemented | procedureorderitems.csv | SNOMED mappings from AMSTEL; unmapped items are excluded |
-| 8 | `respiratory_support` | Implemented | numericitems.csv + listitems.csv + processitems.csv | Devices, modes, tracheostomy, and respiratory parameters; some devices and metrics are unavailable |
-| 9 | `medication_admin_continuous` | Implemented | drugitems.csv | Curated continuous medication subset; dose units are not normalized |
+| 8 | `respiratory_support` | Implemented | numericitems.csv + listitems.csv + processitems.csv | Devices, modes, tracheostomy, and respiratory parameters; when items collide at a timestamp, the first-listed item wins (e.g. expiratory tidal volume); `peak_inspiratory_pressure_set` is not populated |
+| 9 | `medication_admin_continuous` | Implemented | drugitems.csv | Curated continuous medication subset; dose-rate units are composed from the source (e.g. `mg/hr`, `mcg/kg/min`) but not normalized |
 | 10 | `medication_admin_intermittent` | Implemented | drugitems.csv | Curated intermittent medication subset; dose units are not normalized |
 | 11 | `patient_assessments` | Implemented | listitems.csv | GCS, RASS, VAS, CAM-ICU, and BPS; Braden is not mapped |
 | 12 | `position` | Implemented | listitems.csv | Prone versus not-prone observations only |
 | 13 | `crrt_therapy` | Implemented | numericitems.csv | CVVH parameters; device ID and dialysate flow are unavailable |
 | 14 | `ecmo_mcs` | Implemented | numericitems.csv + listitems.csv + processitems.csv | Limited ECMO metrics and IABP start observations |
 | 15 | `code_status` | Implemented | listitems.csv | Patient-level Full, DNAR, and AND categories |
-| 16 | `output` | Implemented | numericitems.csv | Urine output only; other drains and intake are not mapped |
+| 16 | `output` | Implemented | numericitems.csv | Urine output only, including recorded 0 ml values; other drains and intake are not mapped |
 | 17 | `microbiology_culture` | Not started | - | Culture-based microbiology results |
 | 18 | `microbiology_nonculture` | Not started | - | Non-culture microbiology results |
 | 19 | `microbiology_susceptibility` | Not started | - | Antibiotic susceptibility testing |

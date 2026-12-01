@@ -33,6 +33,8 @@ clif_etl/            - Python package
     hospitalization.py - hospitalization table
     adt.py           - ADT (admission/discharge/transfer) table
     vitals.py        - vitals table (weight/height from admissions)
+scripts/
+  convert_to_utf8.py - One-time Windows-1252 → UTF-8 conversion of the source CSVs
 mCIDE_mapping/       - CLIF mCIDE category definitions (read-only reference)
 ref/                 - Reference repos (not committed)
   AMSTEL/            - AmsterdamUMCdb OMOP ETL (reference only)

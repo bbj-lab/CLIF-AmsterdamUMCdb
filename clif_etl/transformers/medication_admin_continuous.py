@@ -33,6 +33,8 @@ class MedicationAdminContinuousTransformer(BaseTransformer):
         action_map = di_config["action_map"]
         action_default = di_config["action_default"]
         route_map = di_config["route_map"]
+        dose_unit_map = di_config.get("dose_unit_map", {})
+        dose_rate_time_map = di_config.get("dose_rate_time_map", {})
 
         # Build mapping DataFrame
         mapping_df = pl.DataFrame({
@@ -53,7 +55,7 @@ class MedicationAdminContinuousTransformer(BaseTransformer):
             .select(
                 "admissionid", "orderid", "itemid", "ordercategoryid",
                 "ordercategory", "action", di_config["timestamp_column"],
-                "dose", "doseunit",
+                "dose", "doseunit", "doserateperkg", "doserateunit",
             )
         )
 
@@ -71,6 +73,21 @@ class MedicationAdminContinuousTransformer(BaseTransformer):
         route_keys = [int(k) for k in route_map.keys()]
         route_vals = list(route_map.values())
 
+        # med_dose_unit: full dose-rate unit, e.g. "mcg/kg/min" or "mg/hr".
+        # doseunit alone ("mg") would hide the per-kg and per-time parts of the rate.
+        dose_unit = pl.col("doseunit").str.strip_chars()
+        if dose_unit_map:
+            dose_unit = dose_unit.replace(dose_unit_map)
+        rate_time = pl.col("doserateunit").str.strip_chars()
+        if dose_rate_time_map:
+            rate_time = rate_time.replace(dose_rate_time_map)
+        per_kg = pl.when(pl.col("doserateperkg") == 1).then(pl.lit("/kg")).otherwise(pl.lit(""))
+        med_dose_unit = (
+            pl.when(rate_time.is_not_null())
+            .then(pl.concat_str([dose_unit, per_kg, pl.lit("/"), rate_time]))
+            .otherwise(pl.concat_str([dose_unit, per_kg]))
+        )
+
         # Build CLIF columns
         ts_config = self.config.timestamp
         lf = lf.with_columns(
@@ -82,7 +99,7 @@ class MedicationAdminContinuousTransformer(BaseTransformer):
                 route_keys, route_vals, default=None,
             ).alias("med_route_category"),
             pl.col("dose").cast(pl.Float64).alias("med_dose"),
-            pl.col("doseunit").alias("med_dose_unit"),
+            med_dose_unit.alias("med_dose_unit"),
             pl.col("action").alias("mar_action_name"),
             pl.col("action").replace(
                 act_keys, act_cat_vals, default=action_default["mar_action_category"],

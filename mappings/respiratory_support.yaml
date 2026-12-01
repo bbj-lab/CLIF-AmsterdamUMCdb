@@ -20,6 +20,9 @@ columns:
     transform: "timestamp_convert"
 
 # ── Numeric ventilator parameters from numericitems.csv ───────────────────
+# ORDER MATTERS: when several items feed the same CLIF column at the same
+# (admissionid, measuredat), the item listed first wins. For example, expiratory
+# tidal volume (12275) is preferred over inspiratory (12277).
 numericitems:
   source_table: "numericitems.csv"
   timestamp_column: "measuredat"
@@ -81,20 +84,16 @@ numericitems:
       item: "PC boven PEEP (Set)"
       clif_column: "pressure_control_set"
       conversion_factor: 1.0
-    - itemid: 8852
-      item: "Pmax"
-      clif_column: "pressure_control_set"
-      conversion_factor: 1.0
+    # Not mapped: 8852 "Pmax" (Evita). It is the pressure limit, not a pressure-control
+    # level: median 39 mbar vs 14 cmH2O for 12285 in the full dataset.
 
     # ── pressure_support_set (cmH2O) ──
     - itemid: 12286
       item: "PS boven PEEP (Set)"
       clif_column: "pressure_support_set"
       conversion_factor: 1.0
-    - itemid: 8856
-      item: "Flow trigger ASB"
-      clif_column: "pressure_support_set"
-      conversion_factor: 1.0
+    # Not mapped: 8856 "Flow trigger ASB" (Evita). It is a flow-trigger sensitivity
+    # recorded in l/min (median 1), not a pressure.
 
     # ── flow_rate_set (l/min) ──
     - itemid: 8849
@@ -103,20 +102,17 @@ numericitems:
       conversion_factor: 1.0
 
     # ── peak_inspiratory_pressure_set (cmH2O) ──
-    - itemid: 12293
-      item: "Backup druk (Set)"
-      clif_column: "peak_inspiratory_pressure_set"
-      conversion_factor: 1.0
+    # No source item is mapped, so this column is null.
+    # Not mapped: 12293 "Backup druk (Set)" (Servo). It is the apnea-backup pressure,
+    # which applies only if backup ventilation starts; it is not the set peak pressure.
 
     # ── inspiratory_time_set (seconds) ──
     - itemid: 9532
       item: "Tinspiratie"
       clif_column: "inspiratory_time_set"
       conversion_factor: 1.0
-    - itemid: 12297
-      item: "T peep (Set)"
-      clif_column: "inspiratory_time_set"
-      conversion_factor: 1.0
+    # Not mapped: 12297 "T peep (Set)" (Servo Bi-Vent). It is the time spent at the
+    # low (PEEP) pressure level, i.e. the expiratory phase; there are 10,221 rows in total.
 
     # ── peep_set (cmH2O) ──
     - itemid: 8862

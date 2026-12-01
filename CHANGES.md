@@ -1,0 +1,216 @@
+# Changes
+
+This file records the changes made on 2026-12-01 before the first full local run of the AmsterdamUMCdb - version Rembrandt → CLIF 2.1 pipeline. Each entry gives what changed, why, and the effect on the outputs. Evidence figures were measured on the full AmsterdamUMCdb - version Rembrandt dataset unless stated otherwise.
+
+## Summary
+
+| # | Change | Files | Output tables affected |
+|---:|---|---|---|
+| 1 | Input path points at `./AmesDB` | `config.yaml` | all (configuration only) |
+| 2 | Source CSVs converted from Windows-1252 to UTF-8 (new script) | `scripts/convert_to_utf8.py`, source data in `AmesDB/` | every table with source text |
+| 3 | Deterministic choice when several items fill one column | `respiratory_support.py`, `crrt_therapy.py`, their YAMLs | `respiratory_support`, `crrt_therapy` |
+| 4 | Complete dose-rate units for continuous medications | `medication_admin_continuous.py` and `.yaml` | `medication_admin_continuous` |
+| 5 | Four incorrect ventilator item mappings removed | `respiratory_support.yaml` | `respiratory_support` |
+| 6 | Zero urine output kept | `output.py` | `output` |
+| 7 | Duplicate HCO₃ mapping (`carbon_dioxide`) removed | `labs.yaml` | `labs` |
+| 8 | kPa blood-gas items added, converted to mmHg | `labs.yaml` | `labs` |
+| 9 | Documentation brought in line with the changes | `README.md`, `GUIDE_FOR_CLIF_PROJECT.md`, `PROJECT_GUIDE.md`, `respiratory_support_mapping.md` | none |
+
+`vitals`, `patient`, `hospitalization` and `adt` are not affected by any of these changes.
+
+## 1. Input path
+
+**What:** in [config.yaml](config.yaml), `input_path` changed from `/home/vchaudha/CLIF-AmsterdamUMCdb/AmsterdamUMCdb_files` to `./AmesDB`. The path is resolved relative to the config file.
+
+**Why:** the old path only existed on the original author's server. `load_config` raises an error if the input path is missing, so the pipeline, including `--dry-run`, failed on every other machine. `./AmesDB` is the layout the README already documents.
+
+## 2. Source CSVs converted to UTF-8
+
+**What:** added [scripts/convert_to_utf8.py](scripts/convert_to_utf8.py). It converts `drugitems`, `listitems`, `freetextitems`, `procedureorderitems` and `processitems` from Windows-1252 to UTF-8 in place, and moves each original to `AmesDB/original_cp1252/`. Before converting, it classifies every non-ASCII byte sequence in the file:
+
+- It refuses files that mix encodings.
+- It refuses files containing bytes that have no Windows-1252 meaning.
+- It skips files that are already UTF-8, so re-running it is safe.
+- It never overwrites an existing backup.
+
+`admissions.csv` is plain ASCII. `numericitems.csv` (80 GB) is not converted because the pipeline reads only its numeric columns.
+
+**Why:** the legacy CSVs store non-ASCII characters as single Windows-1252 bytes, but every transformer reads CSVs as UTF-8 (`encoding="utf8-lossy"`), which turned those characters into U+FFFD (`�`). On the full dataset this affected:
+
+- 4,214 medication rows whose dose unit was `�g` instead of `µg`
+- 115,931 assessment rows (e.g. `Ge�ntubeerd`)
+- 2,163 diagnosis names (e.g. `Respiratoire insuffici�ntie`)
+
+Codes, categories and numeric values were not affected. A scan of all five files found no valid UTF-8 sequences at all, so a whole-file conversion was safe.
+
+**Result** (run on 2026-12-01):
+
+| File | Characters converted | Size before → after (bytes) | Most frequent characters |
+|---|---:|---|---|
+| `drugitems.csv` | 344,864 | 818,558,125 → 818,902,989 | è, µ, ï, ä, ö, °, ë |
+| `listitems.csv` | 2,212,040 | 2,840,658,401 → 2,842,870,442 | ë, é, ï, ö, è, ó, ’ |
+| `freetextitems.csv` | 69 | 52,253,520 → 52,253,589 | ë, ï, é, è, ì |
+| `procedureorderitems.csv` | 4,132 | 208,347,366 → 208,351,498 | ë, é, ï |
+| `processitems.csv` | 1,745 | 13,046,999 → 13,048,744 | ë |
+
+Each file grew by exactly one byte per converted character, plus one more for the single `’`, which takes three bytes in UTF-8. To revert, move the files in `AmesDB/original_cp1252/` back to `AmesDB/`.
+
+## 3. Deterministic choice when several items fill one column
+
+**What:** in `respiratory_support` and `crrt_therapy`, each source item gets a priority equal to its position in the YAML list. When several items fill the same CLIF column at the same `(admissionid, measuredat)`, the pivot keeps the non-null value of the earliest-listed item. Duplicate rows of a single item resolve to the lowest value. The selection uses two `min()` aggregations. Both YAML files now start their item list with an "ORDER MATTERS" comment.
+
+The existing YAML order produces these preferences:
+
+| CLIF column | Preferred item | Over |
+|---|---|---|
+| `tidal_volume_obs` | 12275 Exp. tidal volume | 12277 Insp. tidal volume |
+| `minute_vent_obs` | 12273 Exp. minuut volume | 12276 Insp. minuut volume |
+| `resp_rate_set` | 12283 Adem Frequentie (Set) | 12287 SIMV Frequentie (Set) |
+| `pre_filter_replacement_fluid_rate` | 20710 MFT pre-dilution flow | 14848 MFT total substitution flow, then 12452 (old system) |
+
+**Why:** the pivot previously took `first()` after an unordered join, so which value survived depended on row order inside Polars. Reversing two input rows in a synthetic test flipped `tidal_volume_obs` from 450 to 520 mL. In the full dataset the collisions are frequent, and the values really differ:
+
+| Pair | Timestamps with both items | Values differ | Median difference | 90th percentile |
+|---|---:|---:|---:|---:|
+| Exp./insp. tidal volume | 15,612,649 | 15,339,661 | 19 mL | 107 mL |
+| Exp./insp. minute volume | 15,620,136 | 13,886,433 | 0.3 L/min | 0.9 L/min |
+| Set RR / SIMV RR | 212 | 128 | 6 /min | 19 /min |
+| CRRT pre-dilution / total substitution | 11,222 | 11,222 | 2,100 mL/h | 2,100 mL/h |
+
+Expiratory (exhaled) volumes are the values conventionally reported as observed tidal and minute volume.
+
+**Effect:** row counts are unchanged by this change. Values change wherever the old arbitrary pick was the non-preferred item.
+
+## 4. Dose-rate units for continuous medications
+
+**What:** `med_dose_unit` is now built from the dose unit, then `/kg` when `doserateperkg = 1`, then `/` and the time unit of `doserateunit`. Two maps in [medication_admin_continuous.yaml](mappings/medication_admin_continuous.yaml) translate the Dutch spellings:
+
+- dose units: `µg` → `mcg`, `IE` → `u`
+- time units: `uur` → `hr`, `min` → `min`, `dag` → `day`
+
+Other units (`mg`, `g`, `ml`) pass through unchanged. The target spellings are the ones clifpy's unit parser recognises. The dose values themselves are not converted.
+
+**Why:** for continuous infusions, `drugitems.dose` is a rate. AmsterdamUMCdb's own `vasopressors_inotropes.sql` reads `doserateperkg` and `doserateunitid` the same way. Previously `med_dose_unit` was `doseunit` alone, so all 1,161,296 rows had an incomplete unit:
+
+- 827,231 rows labelled `mg` were mg per hour.
+- 281,970 rows labelled `IE` were units per hour.
+- `µg` covered µg/kg/min, µg/min and µg/hour.
+
+**Effect:** see the unit distribution under [Verification](#verification). The 277 per-day rows keep `/day` as recorded; clifpy's converter only parses `/hr` and `/min`, so it will flag them. The 137 `IE` rows with no rate unit become `u`.
+
+**Not changed:** `medication_admin_intermittent`, where `med_dose_unit` is an amount (e.g. `mg`) and stays as recorded.
+
+## 5. Four ventilator item mappings removed
+
+**What:** removed these entries from [respiratory_support.yaml](mappings/respiratory_support.yaml) and recorded each exclusion as a comment there and in [respiratory_support_mapping.md](mappings/respiratory_support_mapping.md):
+
+| Item | Was mapped to | Evidence that the mapping was wrong |
+|---|---|---|
+| 8852 `Pmax` (Evita) | `pressure_control_set` | It is the pressure limit: median 39 mbar, against 14 cmH₂O for the real pressure-control item 12285 |
+| 8856 `Flow trigger ASB` (Evita) | `pressure_support_set` | It is a flow-trigger sensitivity recorded in l/min (median 1), not a pressure |
+| 12293 `Backup druk (Set)` (Servo) | `peak_inspiratory_pressure_set` | It is the apnea-backup pressure, which applies only if backup ventilation starts (10.1M rows) |
+| 12297 `T peep (Set)` (Servo Bi-Vent) | `inspiratory_time_set` | It is the time at the low (PEEP) pressure level, i.e. the expiratory phase (10,221 rows) |
+
+**Effect:** `peak_inspiratory_pressure_set` now has no source item and is null. `pressure_control_set`, `pressure_support_set` and `inspiratory_time_set` keep their other items (12285, 12286 and 9532). Timestamps where one of the removed items was the only item recorded no longer produce a row.
+
+## 6. Zero urine output kept
+
+**What:** in [output.py](clif_etl/transformers/output.py), the filter `output_volume > 0` became `output_volume >= 0`.
+
+**Why:** a recorded 0 mL means no urine was produced (for example anuria). Dropping it made those hours look like missing data, which biases urine-output measures such as oliguria criteria. This affected 28,869 rows. The single negative value is still dropped.
+
+## 7. Duplicate HCO₃ mapping removed
+
+**What:** removed the second `labs.yaml` entry for itemid 9992 (`Act.HCO3 (bloed)` as `carbon_dioxide`, order category `bmp`). The item is still mapped once, as `bicarbonate`.
+
+**Why:** the duplicate emitted every HCO₃ result twice. `carbon_dioxide` is not a lab category in CLIF 2.1, 2.2 or 3.0, and CLIF's `bicarbonate` category already lists CO2/HCO3 as examples.
+
+## 8. kPa blood-gas items added
+
+**What:** added two `labs.yaml` entries:
+
+- 21213 `PCO2 (bloed) - kPa`, mapped to `pco2_arterial`
+- 21214 `PO2 (bloed) - kPa`, mapped to `po2_arterial`
+
+Both use reference unit mmHg and `conversion_factor: 7.50061683`, the factor AmsterdamUMCdb's own `pO2_pCO2_FiO2.sql` uses.
+
+**Why:** these results (9,464 PCO₂ and 9,392 PO₂, almost all from 2010–2016) were missing from the labs output. The mmHg items already mapped contain no kPa rows (all are `unitid` 173), so nothing else needed converting.
+
+**Limitation (unchanged):** like the other blood-gas items, these are labelled arterial whatever the specimen type. See [Known issues not addressed](#known-issues-not-addressed).
+
+## 9. Documentation
+
+- [README.md](README.md): added an "Encoding" data note; updated the progress-table notes for `labs`, `respiratory_support`, `medication_admin_continuous` and `output`, and the row counts and sizes of re-run tables. Rewrote the run instructions so they work from a fresh checkout:
+  - **Prerequisites:** uv instead of a separate Python install; measured disk space; memory needs.
+  - **Usage:** seven steps. Step 2 covers the two-stage extraction of `numericitems` and its expected size. Step 3 downloads the AMSTEL file pinned to commit `25c58a1`, whose content is identical to the tested file. Step 4 is the UTF-8 conversion. Step 5 is a table of configuration settings. Step 6 covers running, including building `vitals` separately on low-memory machines and the fact that misspelled `--tables` names are skipped silently. Step 7 is an output check.
+  - **New Troubleshooting section,** including a guarded one-byte fix for the malformed ZIP64 record in the official `numericitems.zip`.
+  - **Formatting:** removed the `{#…}` heading attributes, which GitHub renders literally, so the internal links work on GitHub; added a note that open-ended ranges use their boundary.
+  - **Naming:** the README now calls the dataset "AmsterdamUMCdb version Rembrandt" instead of "v1.0.2", in the badge and the text, matching this file.
+- [GUIDE_FOR_CLIF_PROJECT.md](GUIDE_FOR_CLIF_PROJECT.md): added an input-file note about the conversion; updated the known limitations for `labs`, `respiratory_support` and `medication_admin_continuous`.
+- [PROJECT_GUIDE.md](PROJECT_GUIDE.md): added `scripts/` to the directory layout.
+- [respiratory_support_mapping.md](mappings/respiratory_support_mapping.md): marked the four removed items; re-measured their row counts and that of 9532; added a section on precedence when items collide.
+- [labs.yaml](mappings/labs.yaml): the description now says 71 items across 42 categories.
+
+## Verification
+
+**Synthetic end-to-end test.** A small synthetic dataset in the AmsterdamUMCdb layout was run through the full pipeline twice, the second time with the colliding input rows in reverse order. `drugitems` and `listitems` were first written as Windows-1252 and converted with the new script. All 18 checks passed:
+
+- Fix 3: expiratory tidal volume and CRRT pre-dilution win in both input orders; a null preferred value falls back to the next item; a duplicate of the same item resolves to the lowest value.
+- Fix 4: µg + per kg + min becomes `mcg/kg/min`; mg + dag becomes `mg/day`; IE + uur becomes `u/hr`; IE with no rate unit becomes `u`.
+- Fixes 5–8: the four removed items no longer fill their columns; 0 mL urine is kept; HCO₃ appears once; 10 kPa PO₂ becomes 75.0062 mmHg and 5 kPa PCO₂ becomes 37.5031 mmHg.
+- Encoding: Windows-1252 text is decoded correctly and no U+FFFD characters remain.
+
+The converter was also tested on crafted files: Windows-1252, mixed, ASCII, undefined bytes, a re-run, and reads split mid-character.
+
+**Performance.** On the first 100M rows of `numericitems.csv`, the original and changed `respiratory_support` transformers took 37 s and 45 s, with peak memory of 8.1 and 7.6 GB.
+
+**Full dataset.** After the conversion, the 12 tables affected by these changes were re-run on the full dataset. They took 12.2 minutes, with peak memory of 14.3 GB on a 24 GiB machine. The "before" counts are the README figures from the original full run.
+
+| Table | Before | After | Change | Explanation |
+|---|---:|---:|---:|---|
+| `labs` | 10,248,660 | 9,610,074 | −638,586 | 657,442 duplicate HCO₃ rows removed (fix 7), and 9,464 + 9,392 kPa rows added (fix 8) |
+| `respiratory_support` | 16,464,183 | 16,458,868 | −5,315 | Timestamps where a removed item was the only one recorded (fix 5) |
+| `output` | 1,645,441 | 1,674,310 | +28,869 | Zero-volume urine rows kept (fix 6) |
+| `crrt_therapy` | 2,019,666 | 2,019,666 | 0 | Values change only where items collided (fix 3) |
+| `medication_admin_continuous` | 1,161,296 | 1,161,296 | 0 | Units change (fix 4) |
+| `hospital_diagnosis`, `patient_procedures`, `medication_admin_intermittent`, `patient_assessments`, `position`, `ecmo_mcs`, `code_status` | — | — | 0 | Text decoded correctly (fix 2) |
+
+Other checks on the full outputs:
+
+- No U+FFFD characters remain in any string column of the 12 tables. Before the conversion there were 4,214 in medication dose units, 115,931 in assessment rows and 2,163 in diagnosis names.
+- `labs`: there are no `carbon_dioxide` rows, and 9992 appears once (657,442 `bicarbonate` rows). The converted kPa results look physiological: PCO₂ median 41.3 mmHg and PO₂ median 85.5 mmHg, against 41.0 and 93.0 for all items in those categories.
+- `respiratory_support`:
+  - Each affected column now holds exactly the rows of its remaining source items: `pressure_control_set` 4,069,976 (item 12285), `pressure_support_set` 10,799,693 (12286) and `inspiratory_time_set` 56,260 (9532).
+  - `peak_inspiratory_pressure_set` is empty.
+  - `tidal_volume_obs` has 15,622,476 values, median 459 mL.
+- `medication_admin_continuous` now has 17 distinct dose-rate units. Norepinephrine, for example, is charted mostly in `mg/hr` (260,984 rows), with a few rows in `mcg/min` (193) and `mcg/kg/min` (53).
+
+| `med_dose_unit` | Rows |
+|---|---:|
+| `mg/hr` | 827,231 |
+| `u/hr` | 281,970 |
+| `ml/hr` | 49,258 |
+| `mcg/kg/min` | 841 |
+| `ml/kg/hr` | 811 |
+| `mcg/hr` | 273 |
+| `mg/day` | 252 |
+| `mcg/min` | 232 |
+| `u` | 137 |
+| `mg/kg/hr` | 110 |
+| other (`g/hr`, `mg/min`, `g/day`, `ml/day`, `u/min`, `mcg/kg/hr`, `mg/kg/min`) | 181 |
+
+`vitals`, `patient`, `hospitalization` and `adt` were not re-run because none of these changes affect them.
+
+## Known issues not addressed
+
+These were identified in the same review and deliberately left for a later decision:
+
+- **Blood-gas specimen type:** all blood gases are labelled arterial. About 4% of the specimen records in `freetextitems` (itemid 11646) are venous or mixed venous. About 1% hold other entries such as "volgt" (follows), "Vervalt" (cancelled) or "ZIE-OPM" (see comment).
+- **Drug mapping approximations:** terlipressin is mapped to `vasopressin`, thiopental to `pentobarbital`, esketamine to `ketamine`, and piperacillin to `piperacillin_tazobactam`. The enteral colistin, tobramycin and amphotericin B used for selective digestive decontamination are grouped with `CMS_sepsis_qualifying_antibiotics`.
+- **CLIF 2.1 vocabulary conformance**, as checked against clifpy's 2.1 schemas:
+  - `language_category` should be `Unknown or NA`.
+  - pH and INR should use the reference unit `(no units)`.
+  - `adt.hospital_id`, `adt.location_type` and `patient.birth_date` are missing.
+  - Some `lab_order_category` values and med categories or groups differ from the vocabulary.
+- **Memory:** `vitals` holds about 13 GiB in memory before it is written. Run it separately on machines with 24 GiB of RAM or less.
+- **Deprecated Polars APIs:** `replace(..., default=)` and `collect(streaming=True)` work on the locked Polars 1.39.3 but print deprecation warnings.

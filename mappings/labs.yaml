@@ -6,7 +6,7 @@ clif_table: "labs"
 clif_version: "2.1"
 description: >
   Maps AmsterdamUMCdb numericitems.csv lab results to CLIF labs table.
-  69 itemids across 37 CLIF lab categories with unit conversions.
+  71 itemids across 42 CLIF lab categories with unit conversions.
 
 source:
   table: "admissions.csv"
@@ -41,7 +41,7 @@ numericitems:
   timestamp_column: "measuredat"
   items:
     # ═══════════════════════════════════════════════════════════════════════
-    # BLOOD GAS (blood_gas) — 8 items
+    # BLOOD GAS (blood_gas) — 10 items
     # ═══════════════════════════════════════════════════════════════════════
     - itemid: 12310
       item: "pH (bloed)"                  # Blood pH (new system)
@@ -67,6 +67,12 @@ numericitems:
       lab_order_category: "blood_gas"
       reference_unit: "mmHg"
       conversion_factor: 1.0
+    - itemid: 21213
+      item: "PCO2 (bloed) - kPa"         # Partial pressure CO2 reported in kPa (mostly 2010-2016)
+      lab_category: "pco2_arterial"
+      lab_order_category: "blood_gas"
+      reference_unit: "mmHg"
+      conversion_factor: 7.50061683     # kPa → mmHg (factor used in AmsterdamUMCdb pO2_pCO2_FiO2.sql)
     - itemid: 9996
       item: "PO2 (bloed)"                # Partial pressure O2 (new)
       lab_category: "po2_arterial"
@@ -79,6 +85,12 @@ numericitems:
       lab_order_category: "blood_gas"
       reference_unit: "mmHg"
       conversion_factor: 1.0
+    - itemid: 21214
+      item: "PO2 (bloed) - kPa"          # Partial pressure O2 reported in kPa (mostly 2010-2016)
+      lab_category: "po2_arterial"
+      lab_order_category: "blood_gas"
+      reference_unit: "mmHg"
+      conversion_factor: 7.50061683     # kPa → mmHg (factor used in AmsterdamUMCdb pO2_pCO2_FiO2.sql)
     - itemid: 12311
       item: "O2-Saturatie (bloed)"        # O2 saturation (blood gas)
       lab_category: "so2_arterial"
@@ -91,12 +103,8 @@ numericitems:
       lab_order_category: "blood_gas"
       reference_unit: "mmol/L"
       conversion_factor: 1.0
-    - itemid: 9992
-      item: "Act.HCO3 (bloed)"           # Total CO2 ≈ serum bicarbonate on BMP
-      lab_category: "carbon_dioxide"
-      lab_order_category: "bmp"
-      reference_unit: "mmol/L"
-      conversion_factor: 1.0
+    # 9992 is mapped once only. CLIF has no "carbon_dioxide" lab category in 2.1, 2.2 or 3.0,
+    # and CLIF's "bicarbonate" category already covers CO2/HCO3 results.
 
     # ═══════════════════════════════════════════════════════════════════════
     # BASIC METABOLIC PANEL (bmp) — 17 items
