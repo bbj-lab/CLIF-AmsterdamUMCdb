@@ -20,9 +20,9 @@ AmsterdamUMCdb contains data from 23,106 ICU and high dependency unit admissions
 
 ## Getting Started
 
-Check the [Prerequisites](#prerequisites), then follow the [Usage](#usage) steps in order. Steps 1–5 only need to be done once; after that, a run is step 6.
+Check the [Prerequisites](#prerequisites), then follow the [Usage](#usage) steps in order. Steps 1–4 only need to be done once; after that, a run is step 5.
 
-Before changing the ETL or interpreting its output, read [GUIDE_FOR_CLIF_PROJECT.md](GUIDE_FOR_CLIF_PROJECT.md). The per-table YAML files in `mappings/` document every source column, value map, and English translation, and [CHANGES.md](CHANGES.md) records changes to the mappings and the reasons for them.
+Before changing the ETL or interpreting its output, read [GUIDE_FOR_CLIF_PROJECT.md](GUIDE_FOR_CLIF_PROJECT.md). The per-table YAML files in `mappings/` document every source column, value map, and English translation, and [CHANGES.md](CHANGES.md) records changes to the mappings and the reasons for them. `patient_procedures` also uses a third-party mapping in `ref/AMSTEL/` and a code crosswalk built from the OMOP vocabulary (see [Procedure Codes](#procedure-codes)).
 
 ## Prerequisites
 
@@ -32,7 +32,7 @@ Before changing the ETL or interpreting its output, read [GUIDE_FOR_CLIF_PROJECT
     -   \~88 GB for the source data: 84 GB of extracted CSVs (`numericitems.csv` alone is 80 GB) plus 4 GB of originals kept by the UTF-8 conversion
     -   \~16 GB more while extracting `numericitems`; you can delete the archives afterwards
     -   \~1.1 GB for the 16 CLIF output tables
--   **Memory**: in testing on a 24 GB machine, building every table except `vitals` peaked at about 14 GB of memory. `vitals` holds an estimated 14 GB in memory before it is written, so with 24 GB of RAM or less build it on its own (step 6).
+-   **Memory**: in testing on a 24 GB machine, building every table except `vitals` peaked at about 14 GB of memory. `vitals` holds an estimated 14 GB in memory before it is written, so with 24 GB of RAM or less build it on its own (step 5).
 
 ## Usage
 
@@ -45,6 +45,8 @@ uv sync
 ```
 
 `uv sync` creates `.venv/` with the locked package versions. Run all later commands from the repository folder.
+
+The clone already includes the AMSTEL procedure mapping and its code crosswalk (see [Procedure Codes](#procedure-codes)), so the source data is the only thing to download.
 
 ### 2. Add the source data
 
@@ -72,17 +74,7 @@ rm -r numericitems_outer        # optional: frees 8 GB
 
 Check that `AmesDB/numericitems.csv` exists and is 80,177,836,504 bytes. If `unzip` reports "zipfile corrupt", or Archive Utility can't open the download, the file isn't damaged; see [Troubleshooting](#troubleshooting).
 
-### 3. Add the AMSTEL procedure mapping
-
-`patient_procedures` maps procedure orders to SNOMED codes using a file from the [AMSTEL](https://github.com/AmsterdamUMC/AMSTEL) project (MIT license). If `ref/AMSTEL/data/mappings/procedureorderitems_item.usagi.csv` is not already present, download the version this pipeline was tested with:
-
-``` bash
-mkdir -p ref/AMSTEL/data/mappings
-curl -L -o ref/AMSTEL/data/mappings/procedureorderitems_item.usagi.csv \
-  https://raw.githubusercontent.com/AmsterdamUMC/AMSTEL/25c58a1ca506963fddafe8814c08672593ad3c74/data/mappings/procedureorderitems_item.usagi.csv
-```
-
-### 4. Convert the text files to UTF-8
+### 3. Convert the text files to UTF-8
 
 The legacy CSVs store characters such as µ and ë in the Windows-1252 encoding, but the pipeline reads UTF-8. Without this step those characters appear as `�` in the output (see [Encoding](#encoding)). Run it once:
 
@@ -93,7 +85,7 @@ uv run python scripts/convert_to_utf8.py AmesDB
 
 The script converts five files in place, which takes about a minute, and keeps the originals in `AmesDB/original_cp1252/`. If you symlinked the files, your originals are left untouched and converted copies are written to `AmesDB/`. Running the script again is safe: files that are already converted are skipped.
 
-### 5. Configure
+### 4. Configure
 
 The defaults in `config.yaml` match the layout above, so usually nothing needs to change. Relative paths are resolved from the folder that contains `config.yaml`.
 
@@ -106,7 +98,7 @@ The defaults in `config.yaml` match the layout above, so usually nothing needs t
 
 `output_format` is currently ignored: the output is always Parquet.
 
-### 6. Run the pipeline
+### 5. Run the pipeline
 
 First check the setup. `--dry-run` only loads `config.yaml` and the mapping files; it doesn't read any data:
 
@@ -131,7 +123,7 @@ Names given to `--tables` must match the names under `clif_tables` exactly. Miss
 
 Most of the run time goes into reading the 80 GB `numericitems.csv`, which takes 2–3 minutes per pass on a recent laptop. On an Apple M5 Pro with 24 GB of RAM, all tables except `vitals` took about 12 minutes. Polars deprecation warnings in the log are expected and harmless.
 
-### 7. Check the output
+### 6. Check the output
 
 Each table produces `output/clif_<table>.parquet` and a descriptive `output/clif_<table>_summary.csv`. The log prints each table's row count; compare these with the [Output](#output) table. To list the counts later:
 
@@ -147,8 +139,7 @@ The source and output files contain patient-level data covered by your Amsterdam
 |---|---|
 | `FileNotFoundError: Input path does not exist` | `input_path` in `config.yaml` doesn't point at the folder with the CSVs |
 | `unzip` reports "start of central directory not found; zipfile corrupt", or Archive Utility can't open `numericitems.zip` | The archive is intact but has a known defect; see "numericitems.zip won't open" below |
-| `No such file or directory` for `procedureorderitems_item.usagi.csv` | The AMSTEL mapping is missing; see step 3 |
-| Text columns contain `�`, e.g. dose unit `�g` | Step 4 wasn't run; run it, then rebuild the affected tables |
+| Text columns contain `�`, e.g. dose unit `�g` | Step 3 wasn't run; run it, then rebuild the affected tables |
 | The log shows `Enabled CLIF tables: []` and nothing is built | The names passed to `--tables` don't match `config.yaml` |
 | The machine becomes very slow, or the process is killed, during `vitals` | Not enough memory; close other applications and build `vitals` on its own |
 
@@ -191,7 +182,7 @@ Generated Parquet files are written to `output/`:
 | `clif_vitals.parquet` | 223,042,392 | \~628 MB | Weight, height, and continuous vital signs |
 | `clif_labs.parquet` | 9,610,074 | \~73 MB | Mapped numeric laboratory results |
 | `clif_hospital_diagnosis.parquet` | 185,854 | \~360 KB | APACHE/NICE diagnosis records |
-| `clif_patient_procedures.parquet` | 2,124,513 | \~11 MB | SNOMED-mapped procedure orders |
+| `clif_patient_procedures.parquet` | 2,124,513 | \~11 MB | Procedure orders mapped via AMSTEL, with SNOMED CT codes except for 3 HCPCS and ICD-9 codes |
 | `clif_respiratory_support.parquet` | 16,458,868 | \~255 MB | Respiratory devices, modes, and parameters |
 | `clif_medication_admin_continuous.parquet` | 1,161,296 | \~11 MB | Curated continuous medications |
 | `clif_medication_admin_intermittent.parquet` | 663,161 | \~5.9 MB | Curated intermittent medications |
@@ -252,6 +243,32 @@ Not collected in AmsterdamUMCdb (Dutch single-center hospital). Race and ethnici
 
 AmsterdamUMCdb comes from one hospital, so every ADT row has `hospital_id` `vumc` (Amsterdam UMC, location VUmc). The source does not record what kind of ICU a patient was in, so every ICU row has CLIF's default `location_type` `general_icu`; other rows have a null `location_type`.
 
+### Procedure Codes
+
+`patient_procedures` gets its procedures from AMSTEL's mapping of procedure order items, [procedureorderitems_item.usagi.csv](ref/AMSTEL/data/mappings/procedureorderitems_item.usagi.csv). [AMSTEL](https://github.com/AmsterdamUMC/AMSTEL) is the ETL that converts AmsterdamUMCdb to the OMOP common data model. The file is included in this repository, copied unchanged from AMSTEL commit `25c58a1`, under AMSTEL's MIT license ([LICENSE.md](ref/AMSTEL/data/mappings/LICENSE.md)). Its path is set in `mappings/patient_procedures.yaml`.
+
+The file has an entry for each of the 428 items in `procedureorderitems.csv`. Each entry maps the item to one or two OMOP concepts, or marks it as unmapped. The pipeline keeps only mappings to concepts in the Procedure domain:
+
+-   384 items, covering 2,124,022 of the 2,188,626 procedure orders (97.0%), map to 206 distinct procedure concepts.
+-   The other 44 items (64,604 orders) are dropped. Most map to Measurement, Observation, Device or Provider concepts, for example "Determine VAS score", "Take a sputum culture" and "Weigh the patient"; the rest are unmapped, for example "Reset CVVH".
+-   7 items map to two concepts each, so each of their orders produces two rows. For example, "Swap Swan Ganz" maps to both "Removal of pulmonary artery catheter" and "Pulmonary catheterization with Swan-Ganz catheter".
+
+AMSTEL identifies each concept by its OMOP `concept_id`, which is a database key rather than a procedure code. [patient_procedures_codes.csv](mappings/patient_procedures_codes.csv) gives the code and vocabulary of each of the 206 concepts, and the pipeline stops if a concept is missing from it. `procedure_code_format` comes from the concept's vocabulary:
+
+| `procedure_code_format` | Concepts | Rows | Example |
+|---|---:|---:|---|
+| `SNOMED` | 203 | 2,123,382 | `30549001` "Removal of suture" |
+| `HCPCS` | 1 | 613 | `S0630` "Removal of sutures; by a physician other than the physician who originally closed the wound" |
+| `ICD9` | 2 | 518 | `96.36` "Irrigation of gastrostomy or enterostomy" |
+
+CLIF 2.1 permits only `CPT`, `ICD10PCS` and `HCPCS` as `procedure_code_format`. Neither SNOMED CT nor ICD-9-CM procedure codes have a permitted value; `ICD9` is the spelling that CLIF-MIMIC uses. 12 of the SNOMED codes, used in 369,956 rows (17.4%), come from national extensions of SNOMED CT, mostly the UK's, rather than the International Edition. The most frequent code, `299311000000100` "Checking procedure", is one of them. `procedure_name` is AMSTEL's English concept name.
+
+`scripts/build_procedure_codes.py` built the crosswalk by looking the concepts up on the public OHDSI WebAPI server (OMOP vocabulary v5.0 27-FEB-25). Rebuild it whenever the AMSTEL file changes:
+
+``` bash
+uv run python scripts/build_procedure_codes.py
+```
+
 ## Adding New Tables
 
 1.  Create `mappings/<table>.yaml` with source columns, value maps, and `_name` maps
@@ -281,7 +298,7 @@ See existing mapping YAMLs and transformers for the pattern.
 | 4 | `vitals` | Implemented | admissions.csv + numericitems.csv | Weight/height ranges plus heart rate, blood pressure, SpO2, respiratory rate, and temperature; no clinical-range filtering |
 | 5 | `labs` | Implemented | numericitems.csv | 71 numeric lab mappings with unit conversions, including kPa blood gases converted to mmHg; order, collection, and result times all use `measuredat`; blood-gas specimen type (arterial or venous) is not yet used |
 | 6 | `hospital_diagnosis` | Implemented | listitems.csv | APACHE/NICE custom codes rather than ICD codes |
-| 7 | `patient_procedures` | Implemented | procedureorderitems.csv | SNOMED mappings from AMSTEL; unmapped items are excluded |
+| 7 | `patient_procedures` | Implemented | procedureorderitems.csv + AMSTEL mapping in `ref/` | 384 of 428 items (97% of orders) map to a procedure concept; the rest are excluded; 7 items map to two concepts, so their orders appear twice; 203 of the 206 concepts have SNOMED CT codes, which CLIF 2.1 does not list as a `procedure_code_format` (see [Procedure Codes](#procedure-codes)) |
 | 8 | `respiratory_support` | Implemented | numericitems.csv + listitems.csv + processitems.csv | Devices, modes, tracheostomy, and respiratory parameters; when items collide at a timestamp, the first-listed item wins (e.g. expiratory tidal volume); `peak_inspiratory_pressure_set` is not populated |
 | 9 | `medication_admin_continuous` | Implemented | drugitems.csv | Curated continuous medication subset; dose-rate units are composed from the source (e.g. `mg/hr`, `mcg/kg/min`) but not normalized |
 | 10 | `medication_admin_intermittent` | Implemented | drugitems.csv | Curated intermittent medication subset; dose units are not normalized |

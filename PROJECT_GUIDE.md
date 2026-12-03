@@ -21,7 +21,7 @@ uv sync                                           # Install/update deps
 ```
 main.py              - CLI entry point (argparse)
 config.yaml          - Pipeline configuration
-mappings/            - Per-table mapping YAML files
+mappings/            - Per-table mapping YAML files, plus patient_procedures_codes.csv
 clif_etl/            - Python package
   config.py          - Config loading (dataclasses + yaml)
   mapping.py         - Mapping YAML loader
@@ -35,10 +35,11 @@ clif_etl/            - Python package
     vitals.py        - vitals table (weight/height from admissions)
 scripts/
   convert_to_utf8.py - One-time Windows-1252 → UTF-8 conversion of the source CSVs
+  build_procedure_codes.py - Rebuilds mappings/patient_procedures_codes.csv (OMOP concept → code) via OHDSI WebAPI
 mCIDE_mapping/       - CLIF mCIDE category definitions (read-only reference)
-ref/                 - Reference repos (not committed)
-  AMSTEL/            - AmsterdamUMCdb OMOP ETL (reference only)
-  AmsterdamUMCdb/    - AmsterdamUMCdb docs, dictionary, concepts
+ref/                 - Reference material
+  AMSTEL/data/mappings/ - AMSTEL procedure mapping used by patient_procedures (committed, MIT license)
+  AmsterdamUMCdb/    - AmsterdamUMCdb docs, dictionary, concepts (local clone, not committed)
 AmesDB/              - Source AmsterdamUMCdb CSV files (not committed)
 output/              - Generated parquet files (not committed)
 ```

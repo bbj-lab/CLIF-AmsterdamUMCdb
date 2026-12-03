@@ -22,7 +22,7 @@ class PatientProceduresTransformer(BaseTransformer):
 
         amstel_config = raw["amstel_mapping"]
 
-        # Load AMSTEL SNOMED mapping (small, ~479 rows)
+        # Load AMSTEL mapping of procedure items to OMOP concepts (small, 478 rows)
         amstel_path = self.config.mappings_path.parent / amstel_config["path"]
         amstel_df = pl.read_csv(str(amstel_path), infer_schema_length=1000)
 
@@ -36,11 +36,38 @@ class PatientProceduresTransformer(BaseTransformer):
             )
             .select(
                 pl.col(amstel_config["source_code_column"]).cast(pl.Int64).alias("itemid"),
-                pl.col(amstel_config["concept_id_column"]).cast(pl.Utf8).alias("procedure_code"),
+                pl.col(amstel_config["concept_id_column"]).cast(pl.Int64).alias("concept_id"),
                 pl.col(amstel_config["concept_name_column"]).alias("procedure_name"),
             )
         )
-        amstel_lf = amstel_df.lazy()
+
+        # AMSTEL gives OMOP concept_ids, not codes: look up each concept's code and
+        # vocabulary in the crosswalk built by scripts/build_procedure_codes.py
+        codes_config = raw["procedure_codes"]
+        codes_path = self.config.mappings_path.parent / codes_config["path"]
+        codes_df = pl.read_csv(
+            str(codes_path),
+            schema_overrides={codes_config["code_column"]: pl.Utf8},
+        ).select(
+            pl.col(codes_config["concept_id_column"]).cast(pl.Int64).alias("concept_id"),
+            pl.col(codes_config["code_column"]).alias("procedure_code"),
+            pl.col(codes_config["vocabulary_column"])
+            .replace_strict(codes_config["format_map"], default=None, return_dtype=pl.Utf8)
+            .alias("procedure_code_format"),
+        )
+        if codes_df["concept_id"].is_duplicated().any():
+            raise ValueError(f"Duplicate concept_id in {codes_path}")
+        amstel_df = amstel_df.join(codes_df, on="concept_id", how="left")
+        unresolved = amstel_df.filter(
+            pl.col("procedure_code").is_null() | pl.col("procedure_code_format").is_null()
+        )
+        if unresolved.height:
+            raise ValueError(
+                f"OMOP concepts {sorted(unresolved['concept_id'].unique().to_list())} have no code in "
+                f"{codes_path}, or a vocabulary missing from format_map; "
+                "rebuild it with scripts/build_procedure_codes.py"
+            )
+        amstel_lf = amstel_df.drop("concept_id").lazy()
 
         # Get mapped itemids for early filtering
         mapped_itemids = amstel_df["itemid"].unique().to_list()
@@ -56,7 +83,7 @@ class PatientProceduresTransformer(BaseTransformer):
         # Join admission lookup for patientid + _epoch_yeargroup
         lf = lf.join(self._admission_lookup(), on="admissionid", how="inner")
 
-        # Join AMSTEL mapping (one-to-many: multiple SNOMED codes per item)
+        # Join AMSTEL mapping (one-to-many: some items map to two concepts)
         lf = lf.join(amstel_lf, on="itemid", how="inner")
 
         # Build CLIF columns
@@ -64,7 +91,6 @@ class PatientProceduresTransformer(BaseTransformer):
         lf = lf.with_columns(
             pl.col("admissionid").cast(pl.Utf8).alias("hospitalization_id"),
             build_timestamp_expr("registeredat", ts_config).alias("procedure_billed_dttm"),
-            pl.lit("SNOMED").alias("procedure_code_format"),
             pl.col("registeredby").cast(pl.Utf8).alias("performing_provider_id"),
         )
 

@@ -1,6 +1,6 @@
 # Changes
 
-This file records the changes made on 2026-12-01 before the first full local run of the AmsterdamUMCdb - version Rembrandt → CLIF 2.1 pipeline, and the [CLIF 2.1 schema fixes of 2026-12-02](#2026-12-02-clif-21-schema-fixes). Each entry gives what changed, why, and the effect on the outputs. Evidence figures were measured on the full AmsterdamUMCdb - version Rembrandt dataset unless stated otherwise.
+This file records the changes made on 2026-12-01 before the first full local run of the AmsterdamUMCdb - version Rembrandt → CLIF 2.1 pipeline, the [CLIF 2.1 schema fixes of 2026-12-02](#2026-12-02-clif-21-schema-fixes), and the [procedure code fixes of 2026-12-03](#2026-12-03-procedure-codes). Each entry gives what changed, why, and the effect on the outputs. Evidence figures were measured on the full AmsterdamUMCdb - version Rembrandt dataset unless stated otherwise.
 
 ## Summary
 
@@ -247,6 +247,55 @@ The CLIF 2.1 lab vocabulary gives `ph_arterial` and `inr` the reference unit `(n
 
 clifpy's encounter stitching now succeeds on the new `adt` and the existing `hospitalization`, linking 23,106 hospitalizations into 22,742 encounter blocks.
 
+## 2026-12-03: procedure codes
+
+| # | Change | Files | Rows changed |
+|---:|---|---|---:|
+| 15 | `procedure_code` is the concept's code (SNOMED CT, HCPCS or ICD-9-CM) instead of its OMOP concept ID, and `procedure_code_format` follows the concept's vocabulary | `patient_procedures.py`, `patient_procedures.yaml`, new `patient_procedures_codes.csv` and `scripts/build_procedure_codes.py` | 2,124,513 |
+| 16 | Mapping description corrected | `patient_procedures.yaml` | 0 |
+| 17 | Documentation: the AMSTEL mapping is part of the repository | `README.md`, `GUIDE_FOR_CLIF_PROJECT.md`, `PROJECT_GUIDE.md` | 0 |
+
+### 15. Procedure codes
+
+**Why:** the AMSTEL mapping identifies each concept by its OMOP `concept_id` (Usagi's `conceptId` column). The transformer wrote that ID to `procedure_code` and labelled every row `SNOMED`. An OMOP `concept_id` is a database key, not a code: `4147691` is the OMOP ID of SNOMED CT `30549001` "Removal of suture". Looking the concepts up also showed that 3 of the 206 are not SNOMED concepts:
+
+- HCPCS `S0630`, for item 9522 "Removing stitches" (613 rows)
+- ICD-9-CM `96.36`, for item 10733 "Flush jejunal tube" (320 rows)
+- ICD-9-CM `96.48`, for item 9528 "Supra Pubic Catheter Flushing" (198 rows; the item also maps to a SNOMED concept)
+
+**What:**
+
+- New script [build_procedure_codes.py](scripts/build_procedure_codes.py). It looks every kept concept up in the OMOP vocabulary of an OHDSI WebAPI server, and writes [patient_procedures_codes.csv](mappings/patient_procedures_codes.csv) with each concept's code, name, vocabulary, standard flag, validity and vocabulary version. It was run against the public server `atlas-demo.ohdsi.org` (vocabulary v5.0 27-FEB-25), because Athena refuses automated requests.
+- The transformer joins this crosswalk. `procedure_code` is the concept's code, and `procedure_code_format` comes from its vocabulary through a `format_map` in the YAML: `SNOMED` → `SNOMED`, `HCPCS` → `HCPCS`, `ICD9Proc` → `ICD9`. `ICD9` is the spelling CLIF-MIMIC uses.
+- The transformer stops with an error if a concept has no code, if its vocabulary has no `format_map` entry, or if the crosswalk lists a concept twice.
+- AMSTEL's mapping itself is unchanged. The three non-SNOMED concepts are kept and labelled with their own vocabulary, rather than replaced with SNOMED concepts.
+
+**Checks:**
+
+- All 206 concepts were found. Two have been renamed in later releases ("Plain chest X-ray" is now "Plain X-ray of chest", and "Plain X-ray abdomen" is now "Plain X-ray of abdomen"); the other 204 names match AMSTEL's. `procedure_name` keeps AMSTEL's names.
+- All 203 SNOMED codes have a valid check digit and partition identifier. 191 are International Edition codes. The other 12 come from national extensions (9 UK, 2 US, 1 other) and account for 369,956 rows (17.4%), including the most frequent code, `299311000000100` "Checking procedure".
+- Four concepts are no longer standard in this vocabulary release: HCPCS `S0630` and three SNOMED concepts. These are `117610000` "Measurement of cardiac output", `168566009` "Plain X-ray facial sinuses" and `90473008` "Anesthesia for MRI scan", together 1,610 rows; the last two have been replaced by newer concepts. They keep the codes AMSTEL chose.
+- On the full dataset, `patient_procedures` still has 2,124,513 rows. Translating the previous output's OMOP IDs through the crosswalk reproduces the new output exactly, comparing all columns and treating both as multisets. `procedure_code_format` is `SNOMED` for 2,123,382 rows, `HCPCS` for 613 and `ICD9` for 518, with no nulls.
+- On copies of the crosswalk, removing a concept, changing a vocabulary to one not in `format_map`, or listing a concept twice each stopped the transformer with an error. The script refused to write when a vocabulary was missing from `format_map`.
+
+### 16. Mapping description
+
+The description in [patient_procedures.yaml](mappings/patient_procedures.yaml) said "466 of 478 Amsterdam procedure items are mapped to SNOMED concept IDs". In fact 478 is the number of rows in the AMSTEL file, which covers 428 items, and 466 is the number of rows with a concept of any domain. The description now gives the figures the pipeline uses: 391 rows with a Procedure-domain concept, for 384 items and 206 concepts.
+
+### 17. AMSTEL mapping in the repository
+
+The AMSTEL procedure mapping, `ref/AMSTEL/data/mappings/procedureorderitems_item.usagi.csv`, is tracked in git together with AMSTEL's MIT license and a provenance note. It was added in commit `5d83991`, which also removed `ref/` from `.gitignore`. The committed copy is byte-identical to the file at AMSTEL commit `25c58a1` (SHA-256 `2c96b3f2…a86101fe`). The documentation now matches:
+
+- [README.md](README.md): removed the download step (old step 3) and renumbered the later steps, so a run is now step 5; removed the troubleshooting row for a missing mapping file; added a "Procedure Codes" data note covering coverage, codes and the crosswalk; corrected the `patient_procedures` descriptions in the Output and progress tables.
+- [GUIDE_FOR_CLIF_PROJECT.md](GUIDE_FOR_CLIF_PROJECT.md): the `patient_procedures` limitation no longer calls the mapping an ignored local file, and describes the codes.
+- [PROJECT_GUIDE.md](PROJECT_GUIDE.md): the `ref/` layout shows which parts are committed, and the new script and crosswalk are listed.
+
+Coverage, measured against the full `procedureorderitems.csv`:
+
+- The mapping has 478 rows for all 428 source items. The pipeline keeps only rows with a non-zero concept in the Procedure domain: 391 rows for 384 items, covering 2,124,022 of the 2,188,626 orders (97.0%).
+- The 44 dropped items (64,604 orders) map to Measurement, Observation, Device or Provider concepts, or are unmapped.
+- 7 items map to two concepts each, so their orders produce two rows.
+
 ## Known issues not addressed
 
 These were identified in the reviews above and deliberately left for a later decision:
@@ -255,7 +304,7 @@ These were identified in the reviews above and deliberately left for a later dec
 - **Drug mapping approximations:** terlipressin is mapped to `vasopressin`, thiopental to `pentobarbital`, esketamine to `ketamine`, and piperacillin to `piperacillin_tazobactam`. The enteral colistin, tobramycin and amphotericin B used for selective digestive decontamination are grouped with `CMS_sepsis_qualifying_antibiotics`.
 - **CLIF 2.1 conformance gaps remaining after the 2026-12-02 fixes**, as checked against clifpy's 2.1 schemas and the CLIF 2.1 data dictionary. Each has no correct CLIF 2.1 value, or needs a decision about the data:
   - **Medication categories with no CLIF 2.1 equivalent:** `flucloxacillin` (item 7227, 12,072 intermittent rows); CLIF lists cloxacillin, dicloxacillin, oxacillin and nafcillin, but not flucloxacillin. `naloxone` (item 7212, 156 intermittent rows) is a category in CLIF 3.0 but not in 2.1. `alteplase` (item 6963, 99 continuous rows) is a 2.1 category for intermittent medications only.
-  - **Code formats:** `diagnosis_code_format` is `AMSTERDAM_APACHE`, where CLIF 2.1 allows only `ICD10CM` and `ICD9CM`. `procedure_code_format` is `SNOMED`, where it allows only `CPT`, `ICD10PCS` and `HCPCS`. The source has no ICD, CPT or HCPCS codes.
+  - **Code formats:** `diagnosis_code_format` is `AMSTERDAM_APACHE`, where CLIF 2.1 allows only `ICD10CM` and `ICD9CM`. `procedure_code_format` is `SNOMED` for 203 of the 206 procedure concepts and `ICD9` for 2 (see [fix 15](#15-procedure-codes)), where CLIF 2.1 allows only `CPT`, `ICD10PCS` and `HCPCS`. The source has no ICD, CPT or HCPCS codes of its own. The procedure codes come from AMSTEL's mapping, which assigns no CPT or ICD-10-PCS codes; its one HCPCS code is already a permitted format.
   - **`hospitalization.age_at_admission`** is a decimal (age-group midpoints such as 28.5, and 80 for `80+`), where CLIF 2.1 specifies an integer.
   - **Zero-length ICU episodes:** 3 ICU rows in `adt` have `out_dttm` equal to `in_dttm`. For 2 of them, the post-ICU destination row starts at the same instant, so the key (`hospitalization_id`, `in_dttm`) repeats. The CLIF 2.1 ETL guidance says to drop zero-duration stays.
   - **Open-ended destination rows:** the 19,192 post-ICU destination rows in `adt` have a null `out_dttm`. This is by design (see the [guide](GUIDE_FOR_CLIF_PROJECT.md#adt-is-icumc-centered)); CLIF 2.1 lists `out_dttm` as required but does not say whether it may be null.

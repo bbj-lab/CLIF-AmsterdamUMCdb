@@ -1,0 +1,207 @@
+concept_id,concept_code,concept_name,vocabulary_id,standard_concept,invalid_reason,vocabulary_version
+761902,1801000124109,Anticoagulation medication review,SNOMED,S,V,v5.0 27-FEB-25
+763493,441491000124102,Management of route of parenteral nutrition,SNOMED,S,V,v5.0 27-FEB-25
+2007961,96.36,Irrigation of gastrostomy or enterostomy,ICD9Proc,S,V,v5.0 27-FEB-25
+2007983,96.48,Irrigation of other indwelling urinary catheter,ICD9Proc,S,V,v5.0 27-FEB-25
+2721071,S0630,Removal of sutures; by a physician other than the physician who originally closed the wound,HCPCS,N,V,v5.0 27-FEB-25
+3655949,870532007,Placement of speaking valve on tracheostomy tube,SNOMED,S,V,v5.0 27-FEB-25
+4013485,112861000,Replacement of nasogastric tube,SNOMED,S,V,v5.0 27-FEB-25
+4014829,11429006,Consultation,SNOMED,S,V,v5.0 27-FEB-25
+4019824,105376000,Transesophageal echocardiography,SNOMED,S,V,v5.0 27-FEB-25
+4021018,225304007,Implementation of planned interventions,SNOMED,S,V,v5.0 27-FEB-25
+4021176,225392000,Assessment of risk of pressure injury,SNOMED,S,V,v5.0 27-FEB-25
+4021177,225394004,Assessment of fluid loss from wound,SNOMED,S,V,v5.0 27-FEB-25
+4021179,225398001,Neurological assessment,SNOMED,S,V,v5.0 27-FEB-25
+4021187,225420001,Application of antithromboembolic stockings,SNOMED,S,V,v5.0 27-FEB-25
+4021321,225393005,Pressure injury assessment,SNOMED,S,V,v5.0 27-FEB-25
+4021322,225395003,Wound assessment,SNOMED,S,V,v5.0 27-FEB-25
+4021323,225399009,Pain assessment,SNOMED,S,V,v5.0 27-FEB-25
+4021519,225721001,Changing endotracheal tube tapes,SNOMED,S,V,v5.0 27-FEB-25
+4022792,175853000,Removal of central venous line,SNOMED,S,V,v5.0 27-FEB-25
+4026048,225708008,Precordial thump,SNOMED,S,V,v5.0 27-FEB-25
+4026989,225996006,Prevention of pressure injury,SNOMED,S,V,v5.0 27-FEB-25
+4030687,238233004,Irrigation of abdominal wall,SNOMED,S,V,v5.0 27-FEB-25
+4031504,14393002,Wedge pressure determination,SNOMED,S,V,v5.0 27-FEB-25
+4032404,10847001,Bronchoscopy,SNOMED,S,V,v5.0 27-FEB-25
+4038867,228547007,Reality orientation,SNOMED,S,V,v5.0 27-FEB-25
+4039895,117610000,Measurement of cardiac output,SNOMED,N,V,v5.0 27-FEB-25
+4040401,118718002,Procedure on skin,SNOMED,S,V,v5.0 27-FEB-25
+4041848,229824005,Positioning patient,SNOMED,S,V,v5.0 27-FEB-25
+4043018,118673008,Procedure on digestive system,SNOMED,S,V,v5.0 27-FEB-25
+4043669,129112001,Aspiration of trachea,SNOMED,S,V,v5.0 27-FEB-25
+4047393,133909001,Maintenance of device,SNOMED,S,V,v5.0 27-FEB-25
+4051330,233585000,Continuous venovenous hemofiltration,SNOMED,S,V,v5.0 27-FEB-25
+4051472,232334003,Replacement of electronic heart device battery,SNOMED,S,V,v5.0 27-FEB-25
+4052413,233527006,Central venous cannula insertion,SNOMED,S,V,v5.0 27-FEB-25
+4056685,168566009,Plain X-ray facial sinuses,SNOMED,N,U,v5.0 27-FEB-25
+4057900,168702005,Plain X-ray of abdomen,SNOMED,S,V,v5.0 27-FEB-25
+4058335,169069000,CT of chest,SNOMED,S,V,v5.0 27-FEB-25
+4061009,169070004,CT of abdomen,SNOMED,S,V,v5.0 27-FEB-25
+4062183,17006003,Replacement of urinary catheter,SNOMED,S,V,v5.0 27-FEB-25
+4062781,21510004,Care of hair,SNOMED,S,V,v5.0 27-FEB-25
+4067405,21391000,Irrigation of enterostomy,SNOMED,S,V,v5.0 27-FEB-25
+4068410,17539005,Remobilization,SNOMED,S,V,v5.0 27-FEB-25
+4068993,174228003,Irrigation of colon,SNOMED,S,V,v5.0 27-FEB-25
+4070693,177820006,Diagnostic pleurocentesis,SNOMED,S,V,v5.0 27-FEB-25
+4074324,225063006,Flushing cannula,SNOMED,S,V,v5.0 27-FEB-25
+4074342,225142006,Checking dressing for leakage,SNOMED,S,V,v5.0 27-FEB-25
+4075347,225085000,Deflating indwelling urethral catheter balloon,SNOMED,S,V,v5.0 27-FEB-25
+4075951,225103006,Intermittent urethral catheterization,SNOMED,S,V,v5.0 27-FEB-25
+4075952,225113003,Timed urine collection,SNOMED,S,V,v5.0 27-FEB-25
+4076759,225076000,Replacing strapping on nasogastric tube,SNOMED,S,V,v5.0 27-FEB-25
+4076765,225105004,Collection of stool specimen,SNOMED,S,V,v5.0 27-FEB-25
+4076776,225144007,Application of dressing to pressure injury,SNOMED,S,V,v5.0 27-FEB-25
+4076785,225180007,Changing stoma appliance pouch,SNOMED,S,V,v5.0 27-FEB-25
+4077521,275823006,Isolation nursing,SNOMED,S,V,v5.0 27-FEB-25
+4078793,180325003,Direct current cardioversion,SNOMED,S,V,v5.0 27-FEB-25
+4080549,277762005,Lumbar puncture,SNOMED,S,V,v5.0 27-FEB-25
+4080799,182515004,Gastrointestinal decompression,SNOMED,S,V,v5.0 27-FEB-25
+4080807,182555002,Application of bandage,SNOMED,S,V,v5.0 27-FEB-25
+4081874,241026003,Procedures to drains,SNOMED,S,V,v5.0 27-FEB-25
+4083066,278296000,Drainage of pleural cavity,SNOMED,S,V,v5.0 27-FEB-25
+4083093,241720001,Taping of eyelid,SNOMED,S,V,v5.0 27-FEB-25
+4083913,2475000,"Urine specimen collection, 24 hours",SNOMED,S,V,v5.0 27-FEB-25
+4084191,183364001,Use of aids for daily life,SNOMED,S,V,v5.0 27-FEB-25
+4103523,28760000,Laryngoscopy,SNOMED,S,V,v5.0 27-FEB-25
+4126770,234931000,Oral irrigation,SNOMED,S,V,v5.0 27-FEB-25
+4128873,235425002,Insertion of orogastric tube,SNOMED,S,V,v5.0 27-FEB-25
+4128881,235453002,Selective decontamination of the digestive tract,SNOMED,S,V,v5.0 27-FEB-25
+4132738,127606004,Therapeutic phlebotomy,SNOMED,S,V,v5.0 27-FEB-25
+4136762,304513007,Reminding about performing procedure,SNOMED,S,V,v5.0 27-FEB-25
+4138399,32564009,Arterial specimen collection for laboratory test,SNOMED,S,V,v5.0 27-FEB-25
+4140976,33284002,Check artificial pacemaker for amperage threshold,SNOMED,S,V,v5.0 27-FEB-25
+4142475,34475007,Intraaortic balloon pump maintenance,SNOMED,S,V,v5.0 27-FEB-25
+4145308,268400002,12 lead ECG,SNOMED,S,V,v5.0 27-FEB-25
+4145643,266686005,Procedures relating to splintage and immobilization,SNOMED,S,V,v5.0 27-FEB-25
+4145739,34227000,CT of brain,SNOMED,S,V,v5.0 27-FEB-25
+4147691,30549001,Removal of suture,SNOMED,S,V,v5.0 27-FEB-25
+4150627,271280005,Removal of endotracheal tube,SNOMED,S,V,v5.0 27-FEB-25
+4153936,370791009,Encouragement of deep breathing and coughing exercises,SNOMED,S,V,v5.0 27-FEB-25
+4154551,370885003,Activities of daily living management,SNOMED,S,V,v5.0 27-FEB-25
+4155151,371907003,Oxygen administration by nasal cannula,SNOMED,S,V,v5.0 27-FEB-25
+4163872,399208008,Plain X-ray of chest,SNOMED,S,V,v5.0 27-FEB-25
+4164516,274441001,Suction drainage,SNOMED,S,V,v5.0 27-FEB-25
+4168236,274804006,Evaluation of uterine fundal height,SNOMED,S,V,v5.0 27-FEB-25
+4172125,48817005,Irrigation of gastrostomy,SNOMED,S,V,v5.0 27-FEB-25
+4174208,49401003,Bone marrow aspiration procedure,SNOMED,S,V,v5.0 27-FEB-25
+4177682,428909008,Biphasic defibrillation procedure,SNOMED,S,V,v5.0 27-FEB-25
+4178787,429516009,Procedure involving suprapubic catheter,SNOMED,S,V,v5.0 27-FEB-25
+4179815,42803009,Electromyography,SNOMED,S,V,v5.0 27-FEB-25
+4180938,363679005,Imaging,SNOMED,S,V,v5.0 27-FEB-25
+4181165,429723008,Procedure involving urinary catheter,SNOMED,S,V,v5.0 27-FEB-25
+4181917,54550000,Electroencephalogram,SNOMED,S,V,v5.0 27-FEB-25
+4184987,41360004,Nasotracheal aspiration,SNOMED,S,V,v5.0 27-FEB-25
+4190336,373675000,Application of pressure bandage,SNOMED,S,V,v5.0 27-FEB-25
+4194653,67889009,Irrigation,SNOMED,S,V,v5.0 27-FEB-25
+4196006,431182000,Placing subject in prone position,SNOMED,S,V,v5.0 27-FEB-25
+4196232,44324008,Hemodynamic measurements,SNOMED,S,V,v5.0 27-FEB-25
+4200712,53496003,Irrigation of nasal sinus,SNOMED,S,V,v5.0 27-FEB-25
+4202832,52765003,Intubation,SNOMED,S,V,v5.0 27-FEB-25
+4203094,309516002,Neurological therapy,SNOMED,S,V,v5.0 27-FEB-25
+4203429,308693008,Induction of hypothermia,SNOMED,S,V,v5.0 27-FEB-25
+4204138,433695001,Warming subject using infusion of warm intravenous fluid,SNOMED,S,V,v5.0 27-FEB-25
+4205539,308739004,Repositioning,SNOMED,S,V,v5.0 27-FEB-25
+4206920,56251003,Nebulizer therapy,SNOMED,S,V,v5.0 27-FEB-25
+4207916,311764000,Family counseling,SNOMED,S,V,v5.0 27-FEB-25
+4210049,55628002,Maintenance of thoracic drain,SNOMED,S,V,v5.0 27-FEB-25
+4212473,57617002,Urine specimen collection,SNOMED,S,V,v5.0 27-FEB-25
+4216695,71786000,Intranasal oxygen therapy,SNOMED,S,V,v5.0 27-FEB-25
+4217020,72353004,Psychosocial procedure,SNOMED,S,V,v5.0 27-FEB-25
+4218408,82078001,Collection of blood specimen for laboratory,SNOMED,S,V,v5.0 27-FEB-25
+4220938,40148000,Clamping of thoracic drain,SNOMED,S,V,v5.0 27-FEB-25
+4221994,84100007,History taking,SNOMED,S,V,v5.0 27-FEB-25
+4232412,439854006,Change of urinary catheter bag,SNOMED,S,V,v5.0 27-FEB-25
+4233528,90473008,Anesthesia for MRI scan,SNOMED,N,U,v5.0 27-FEB-25
+4234911,440612004,Assessment of nursing care needs,SNOMED,S,V,v5.0 27-FEB-25
+4237465,408877000,Gastric care assessment,SNOMED,S,V,v5.0 27-FEB-25
+4237467,408879002,Gastric care management,SNOMED,S,V,v5.0 27-FEB-25
+4237474,408914003,Parenteral feeding management,SNOMED,S,V,v5.0 27-FEB-25
+4239191,68187007,Tracheobronchial suctioning,SNOMED,S,V,v5.0 27-FEB-25
+4249893,73761001,Colonoscopy,SNOMED,S,V,v5.0 27-FEB-25
+4250000,410021007,Urethral catheterization,SNOMED,S,V,v5.0 27-FEB-25
+4251736,410204009,Oxygen therapy management,SNOMED,S,V,v5.0 27-FEB-25
+4251737,410210009,Ventilator care management,SNOMED,S,V,v5.0 27-FEB-25
+4254351,408972007,Circulatory care management,SNOMED,S,V,v5.0 27-FEB-25
+4254899,410175003,Dietary regime management,SNOMED,S,V,v5.0 27-FEB-25
+4256354,410349005,Nursing care/supplementary case management,SNOMED,S,V,v5.0 27-FEB-25
+4257061,408909002,Enteral feeding management,SNOMED,S,V,v5.0 27-FEB-25
+4257889,440009003,Insertion of needle for intraosseous infusion,SNOMED,S,V,v5.0 27-FEB-25
+4257959,410191000,Temperature taking assessment,SNOMED,S,V,v5.0 27-FEB-25
+4258484,409022004,Dispensing medication management,SNOMED,S,V,v5.0 27-FEB-25
+4259233,410208007,Ventilator care assessment,SNOMED,S,V,v5.0 27-FEB-25
+4261999,410172000,Nutrition care management,SNOMED,S,V,v5.0 27-FEB-25
+4262005,410194008,Pulse taking assessment,SNOMED,S,V,v5.0 27-FEB-25
+4262010,410213006,Tracheostomy care management,SNOMED,S,V,v5.0 27-FEB-25
+4265034,61919008,Giving patient an enema,SNOMED,S,V,v5.0 27-FEB-25
+4279768,65677008,Pulmonary catheterization with Swan-Ganz catheter,SNOMED,S,V,v5.0 27-FEB-25
+4285434,6853008,Nasogastric tube aspiration,SNOMED,S,V,v5.0 27-FEB-25
+4285575,68664003,Glasgow coma testing and evaluation,SNOMED,S,V,v5.0 27-FEB-25
+4287484,397397002,Bronchoscopy and bronchoalveolar lavage,SNOMED,S,V,v5.0 27-FEB-25
+4290236,69378000,Irrigation of nasal passages,SNOMED,S,V,v5.0 27-FEB-25
+4294382,76009000,Esophagogastroduodenoscopy,SNOMED,S,V,v5.0 27-FEB-25
+4294926,385751004,Infusion care assessment,SNOMED,S,V,v5.0 27-FEB-25
+4295043,385777007,Nursing care coordination,SNOMED,S,V,v5.0 27-FEB-25
+4295189,385905006,Eye care assessment,SNOMED,S,V,v5.0 27-FEB-25
+4297085,386043001,Respiratory tract evaluation,SNOMED,S,V,v5.0 27-FEB-25
+4298121,77248004,Infection control procedure,SNOMED,S,V,v5.0 27-FEB-25
+4299593,385753001,Infusion care management,SNOMED,S,V,v5.0 27-FEB-25
+4299594,385756009,Intravenous care management,SNOMED,S,V,v5.0 27-FEB-25
+4300757,77477000,Computed tomography,SNOMED,S,V,v5.0 27-FEB-25
+4300828,385942004,Wound care management,SNOMED,S,V,v5.0 27-FEB-25
+4301571,385937007,Mouth care management,SNOMED,S,V,v5.0 27-FEB-25
+4301678,385969003,Bladder training management,SNOMED,S,V,v5.0 27-FEB-25
+4301936,418389000,Blood glucose management,SNOMED,S,V,v5.0 27-FEB-25
+4302381,386423001,Physical restraint,SNOMED,S,V,v5.0 27-FEB-25
+4302745,78533007,Irrigation of urinary bladder,SNOMED,S,V,v5.0 27-FEB-25
+4302911,78766008,Insertion of nasogastric tube for intestinal decompression,SNOMED,S,V,v5.0 27-FEB-25
+4303684,418398002,US scan of upper abdomen,SNOMED,S,V,v5.0 27-FEB-25
+4304476,103715008,Removal of catheter,SNOMED,S,V,v5.0 27-FEB-25
+4305790,82918005,Positron emission tomography,SNOMED,S,V,v5.0 27-FEB-25
+4306074,387662008,Respiratory tract procedure,SNOMED,S,V,v5.0 27-FEB-25
+4306375,38883000,Preoperative disinfection of skin,SNOMED,S,V,v5.0 27-FEB-25
+4308797,424139009,Trial of spontaneous breathing,SNOMED,S,V,v5.0 27-FEB-25
+4311990,422940006,Removal of pulmonary artery catheter,SNOMED,S,V,v5.0 27-FEB-25
+4314880,86717008,Nasoenteric tube irrigation,SNOMED,S,V,v5.0 27-FEB-25
+4321906,9632001,Nursing procedure,SNOMED,S,V,v5.0 27-FEB-25
+4322976,71388002,Procedure,SNOMED,S,V,v5.0 27-FEB-25
+4323763,429253002,Oxygen administration by Venturi mask,SNOMED,S,V,v5.0 27-FEB-25
+4327195,74923002,Mobilization,SNOMED,S,V,v5.0 27-FEB-25
+4333821,231061006,Cerebrospinal fluid collection,SNOMED,S,V,v5.0 27-FEB-25
+4335825,433236007,Transthoracic echocardiography,SNOMED,S,V,v5.0 27-FEB-25
+4336460,232705007,Bronchial suction,SNOMED,S,V,v5.0 27-FEB-25
+4337732,232694008,Deflation of tube cuff,SNOMED,S,V,v5.0 27-FEB-25
+36676218,772787001,Assessment for risk of delirium,SNOMED,S,V,v5.0 27-FEB-25
+36716435,722440006,Management of central venous catheter,SNOMED,S,V,v5.0 27-FEB-25
+37115752,732224001,Timed stool collection,SNOMED,S,V,v5.0 27-FEB-25
+37116894,733920005,Provision of pressure relieving mattress,SNOMED,S,V,v5.0 27-FEB-25
+37312086,792805006,Fasting,SNOMED,S,V,v5.0 27-FEB-25
+37396812,716754001,Arterial catheter care management,SNOMED,S,V,v5.0 27-FEB-25
+37397191,717247001,Neurological system care management,SNOMED,S,V,v5.0 27-FEB-25
+40295754,133858001,Preoperative procedure,SNOMED,S,V,v5.0 27-FEB-25
+40480228,444616008,Removal of antithromboembolic stockings,SNOMED,S,V,v5.0 27-FEB-25
+40480251,444637000,Removal of pressure bandage,SNOMED,S,V,v5.0 27-FEB-25
+40480653,444714004,Assessment of consciousness level,SNOMED,S,V,v5.0 27-FEB-25
+40481977,445020001,Change of drainage collection device,SNOMED,S,V,v5.0 27-FEB-25
+40486624,447837008,Non-invasive positive pressure ventilation,SNOMED,S,V,v5.0 27-FEB-25
+40489914,448423006,Removal of hemodialysis catheter,SNOMED,S,V,v5.0 27-FEB-25
+40489959,448464001,Assessment of airway device cuff pressure,SNOMED,S,V,v5.0 27-FEB-25
+40491846,447241003,Evaluation of endocrine system,SNOMED,S,V,v5.0 27-FEB-25
+42535695,6751000087102,Doppler ultrasonography of arteries of bilateral lower limbs,SNOMED,S,V,v5.0 27-FEB-25
+42537496,736919006,Insertion of hemodialysis catheter,SNOMED,S,V,v5.0 27-FEB-25
+42537948,737856008,Management of vaginal blood loss,SNOMED,S,V,v5.0 27-FEB-25
+44783082,699126008,Arterial catheter care assessment,SNOMED,S,V,v5.0 27-FEB-25
+44791813,299311000000100,Checking procedure,SNOMED,S,V,v5.0 27-FEB-25
+44791814,299331000000108,Checking equipment,SNOMED,S,V,v5.0 27-FEB-25
+44791828,299441000000105,Checking prescription,SNOMED,S,V,v5.0 27-FEB-25
+44806445,792081000000105,Cytopathology test,SNOMED,S,V,v5.0 27-FEB-25
+44806679,822371000000102,Pre-operative check,SNOMED,S,V,v5.0 27-FEB-25
+44808091,839151000000103,Collection of catheter tip as specimen,SNOMED,S,V,v5.0 27-FEB-25
+44808528,858981000000103,Critical care pre-discharge assessment,SNOMED,S,V,v5.0 27-FEB-25
+44808553,859291000000102,Changing infusion set,SNOMED,S,V,v5.0 27-FEB-25
+45763862,700387001,Ultrasonography of urinary bladder for post-void residual volume,SNOMED,S,V,v5.0 27-FEB-25
+45769370,708004003,Multidisciplinary review,SNOMED,S,V,v5.0 27-FEB-25
+45770076,922731000000106,Anticoagulant medication review,SNOMED,S,V,v5.0 27-FEB-25
+46271394,709508003,Assessment of respiratory status using monitoring device,SNOMED,S,V,v5.0 27-FEB-25
+46271823,710078009,Management of stoma care,SNOMED,S,V,v5.0 27-FEB-25
+46271884,710149006,Promotion of family support,SNOMED,S,V,v5.0 27-FEB-25
+46272483,710853006,Assessment of fluid balance,SNOMED,S,V,v5.0 27-FEB-25
