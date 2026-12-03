@@ -38,11 +38,18 @@ BACKUP_DIRNAME = "original_cp1252"
 CHUNK = 64 << 20  # bytes read at a time
 NON_ASCII_RUN = re.compile(rb"[\x80-\xff]+")
 TRAILING_NON_ASCII = re.compile(rb"[\x80-\xff]+$")
-CP1252_UNDEFINED = {0x81, 0x8D, 0x8F, 0x90, 0x9D}  # bytes with no Windows-1252 character
+CP1252_UNDEFINED = {
+    0x81,
+    0x8D,
+    0x8F,
+    0x90,
+    0x9D,
+}  # bytes with no Windows-1252 character
 
 
 def classify(path: Path) -> dict:
-    """Count non-ASCII runs that are / are not valid UTF-8, without splitting runs across chunks."""
+    """Count non-ASCII runs that are / are not valid UTF-8, without splitting runs
+    across chunks."""
     stats = {"valid_utf8": 0, "not_utf8": 0, "undefined_cp1252": 0, "chars": Counter()}
 
     def scan(data: bytes) -> None:
@@ -61,7 +68,7 @@ def classify(path: Path) -> dict:
             data = carry + chunk
             tail = TRAILING_NON_ASCII.search(data)
             if tail:  # keep a trailing non-ASCII run for the next chunk
-                carry, data = data[tail.start():], data[: tail.start()]
+                carry, data = data[tail.start() :], data[: tail.start()]
             else:
                 carry = b""
             scan(data)
@@ -70,7 +77,7 @@ def classify(path: Path) -> dict:
 
 
 def convert(path: Path, backup: Path) -> int:
-    """Write a UTF-8 copy, then move the original to `backup` and the copy into place."""
+    """Write a UTF-8 copy, then move the original to `backup` and the copy to `path`."""
     tmp = path.with_name(path.name + ".utf8.tmp")
     with open(path, "rb") as src, open(tmp, "wb") as dst:
         # Windows-1252 is single-byte, so chunk boundaries can't split a character.
@@ -84,9 +91,17 @@ def convert(path: Path, backup: Path) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("input_dir", type=Path, help="folder with the AmsterdamUMCdb CSVs (e.g. AmesDB)")
-    parser.add_argument("--files", nargs="*", default=DEFAULT_FILES, help="CSV file names to convert")
-    parser.add_argument("--dry-run", action="store_true", help="classify files without changing anything")
+    parser.add_argument(
+        "input_dir", type=Path, help="folder with the AmsterdamUMCdb CSVs (e.g. AmesDB)"
+    )
+    parser.add_argument(
+        "--files", nargs="*", default=DEFAULT_FILES, help="CSV file names to convert"
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="classify files without changing anything",
+    )
     args = parser.parse_args()
 
     failed = False
@@ -102,11 +117,17 @@ def main() -> int:
             print(f"{name}: {state}, nothing to do")
             continue
         if s["valid_utf8"]:
-            print(f"{name}: REFUSED - mixed encoding ({s['valid_utf8']:,} UTF-8 runs, {s['not_utf8']:,} non-UTF-8 runs)")
+            print(
+                f"{name}: REFUSED - mixed encoding ({s['valid_utf8']:,} UTF-8 runs, "
+                f"{s['not_utf8']:,} non-UTF-8 runs)"
+            )
             failed = True
             continue
         if s["undefined_cp1252"]:
-            print(f"{name}: REFUSED - {s['undefined_cp1252']:,} bytes have no Windows-1252 meaning")
+            print(
+                f"{name}: REFUSED - {s['undefined_cp1252']:,} bytes have no "
+                "Windows-1252 meaning"
+            )
             failed = True
             continue
         backup = args.input_dir / BACKUP_DIRNAME / name
@@ -119,7 +140,10 @@ def main() -> int:
             continue
         before = path.stat().st_size
         after = convert(path, backup)
-        print(f"{name}: converted {s['not_utf8']:,} runs ({top}); {before:,} -> {after:,} bytes; original kept at {backup}")
+        print(
+            f"{name}: converted {s['not_utf8']:,} runs ({top}); "
+            f"{before:,} -> {after:,} bytes; original kept at {backup}"
+        )
     return 1 if failed else 0
 
 

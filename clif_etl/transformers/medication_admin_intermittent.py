@@ -35,25 +35,35 @@ class MedicationAdminIntermittentTransformer(BaseTransformer):
         route_map = di_config["route_map"]
 
         # Build mapping DataFrame
-        mapping_df = pl.DataFrame({
-            "itemid": [e["itemid"] for e in items],
-            "med_category": [e["med_category"] for e in items],
-            "med_group": [e["med_group"] for e in items],
-            "med_name": [f"{e['itemid']}: {e['item']}" for e in items],
-        }).lazy()
+        mapping_df = pl.DataFrame(
+            {
+                "itemid": [e["itemid"] for e in items],
+                "med_category": [e["med_category"] for e in items],
+                "med_group": [e["med_group"] for e in items],
+                "med_name": [f"{e['itemid']}: {e['item']}" for e in items],
+            }
+        ).lazy()
 
         # Scan drugitems.csv, filter early
         source_path = self.config.input_path / di_config["source_table"]
         lf = (
-            pl.scan_csv(str(source_path), infer_schema_length=10000, encoding="utf8-lossy")
+            pl.scan_csv(
+                str(source_path), infer_schema_length=10000, encoding="utf8-lossy"
+            )
             .filter(
                 (pl.col("iscontinuous") == di_config["filter_iscontinuous"])
                 & pl.col("itemid").is_in(item_ids)
             )
             .select(
-                "admissionid", "orderid", "itemid", "ordercategoryid",
-                "ordercategory", "action", di_config["timestamp_column"],
-                "dose", "doseunit",
+                "admissionid",
+                "orderid",
+                "itemid",
+                "ordercategoryid",
+                "ordercategory",
+                "action",
+                di_config["timestamp_column"],
+                "dose",
+                "doseunit",
             )
         )
 
@@ -75,21 +85,25 @@ class MedicationAdminIntermittentTransformer(BaseTransformer):
         ts_config = self.config.timestamp
         lf = lf.with_columns(
             pl.col("admissionid").cast(pl.Utf8).alias("hospitalization_id"),
-            build_timestamp_expr(di_config["timestamp_column"], ts_config).alias("admin_dttm"),
+            build_timestamp_expr(di_config["timestamp_column"], ts_config).alias(
+                "admin_dttm"
+            ),
             pl.col("orderid").cast(pl.Utf8).alias("med_order_id"),
             pl.col("ordercategory").alias("med_route_name"),
-            pl.col("ordercategoryid").replace(
-                route_keys, route_vals, default=None,
-            ).alias("med_route_category"),
+            pl.col("ordercategoryid")
+            .replace(route_keys, route_vals, default=None)
+            .alias("med_route_category"),
             pl.col("dose").cast(pl.Float64).alias("med_dose"),
             pl.col("doseunit").alias("med_dose_unit"),
             pl.col("action").alias("mar_action_name"),
-            pl.col("action").replace(
-                act_keys, act_cat_vals, default=action_default["mar_action_category"],
-            ).alias("mar_action_category"),
-            pl.col("action").replace(
-                act_keys, act_grp_vals, default=action_default["mar_action_group"],
-            ).alias("mar_action_group"),
+            pl.col("action")
+            .replace(
+                act_keys, act_cat_vals, default=action_default["mar_action_category"]
+            )
+            .alias("mar_action_category"),
+            pl.col("action")
+            .replace(act_keys, act_grp_vals, default=action_default["mar_action_group"])
+            .alias("mar_action_group"),
         )
 
         return lf.select(*MED_INTERMITTENT_COLUMNS)

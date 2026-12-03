@@ -1,9 +1,8 @@
 clif_table: "code_status"
 description: >
-  Code status / resuscitation policy from AmsterdamUMCdb.
-  Source: listitems.csv itemid 10673 "Beleid" (Dutch for "Policy").
-  15,762 entries across 6,898 admissions. Many admissions have multiple entries
-  reflecting code status changes over time.
+  Code status / resuscitation policy from AmsterdamUMCdb. Source: listitems.csv itemid 10673
+  "Beleid" (Dutch for "Policy"). 15,762 entries across 6,898 admissions. Many admissions have
+  multiple entries reflecting code status changes over time.
 
 source:
   table: "admissions.csv"

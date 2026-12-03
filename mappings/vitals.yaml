@@ -5,19 +5,18 @@
 clif_table: "vitals"
 clif_version: "2.1"
 description: >
-  Maps AmsterdamUMCdb to CLIF vitals table. Combines admission-level
-  weight/height ranges (admissions.csv) with continuous vital sign
-  measurements (numericitems.csv).
+  Maps AmsterdamUMCdb to CLIF vitals table. Combines admission-level weight/height ranges
+  (admissions.csv) with continuous vital sign measurements (numericitems.csv).
 
 source:
   table: "admissions.csv"
 
 ids:
   hospitalization_id:
-    source_column: "admissionid"  # admissions.admissionid — unique ICU admission ID
+    source_column: "admissionid" # admissions.admissionid — unique ICU admission ID
     dtype: "str"
   patient_id:
-    source_column: "patientid"    # admissions.patientid — unique patient ID
+    source_column: "patientid" # admissions.patientid — unique patient ID
     dtype: "str"
 
 columns:
@@ -37,9 +36,9 @@ unpivot:
     # Source: admissions.weightsource — method used to determine weight
     source_column: "weightsource"
     source_value_map:
-      "Gemeten": "measured"        # Gemeten = Measured (scale)
-      "Geschat": "estimated"       # Geschat = Estimated (clinical guess)
-      "Anamnestisch": "reported"   # Anamnestisch = Reported by patient/family
+      "Gemeten": "measured" # Gemeten = Measured (scale)
+      "Geschat": "estimated" # Geschat = Estimated (clinical guess)
+      "Anamnestisch": "reported" # Anamnestisch = Reported by patient/family
     source_default: "unknown"
 
   - vital_category: "height_cm"
@@ -50,9 +49,9 @@ unpivot:
     # Source: admissions.heightsource — method used to determine height
     source_column: "heightsource"
     source_value_map:
-      "Gemeten": "measured"        # Gemeten = Measured
-      "Geschat": "estimated"       # Geschat = Estimated
-      "Anamnestisch": "reported"   # Anamnestisch = Reported by patient/family
+      "Gemeten": "measured" # Gemeten = Measured
+      "Geschat": "estimated" # Geschat = Estimated
+      "Anamnestisch": "reported" # Anamnestisch = Reported by patient/family
     source_default: "unknown"
 
 # ── Continuous vital signs from numericitems.csv ──────────────────────────
@@ -65,65 +64,65 @@ numericitems:
   items:
     # ── Heart Rate ──
     - itemid: 6640
-      item: "Hartfrequentie"          # Heart rate (monitor)
+      item: "Hartfrequentie" # Heart rate (monitor)
       vital_category: "heart_rate"
       meas_site_name: "monitor"
 
     # ── Systolic Blood Pressure ──
     - itemid: 6641
-      item: "ABP systolisch"          # Invasive systolic arterial pressure
+      item: "ABP systolisch" # Invasive systolic arterial pressure
       vital_category: "sbp"
       meas_site_name: "arterial_line"
     - itemid: 6678
-      item: "Niet invasieve bloeddruk systolisch"  # Non-invasive systolic
+      item: "Niet invasieve bloeddruk systolisch" # Non-invasive systolic
       vital_category: "sbp"
       meas_site_name: "cuff"
     - itemid: 8841
-      item: "ABP systolisch II"       # Invasive systolic, second line
+      item: "ABP systolisch II" # Invasive systolic, second line
       vital_category: "sbp"
       meas_site_name: "arterial_line_2"
 
     # ── Diastolic Blood Pressure ──
     - itemid: 6643
-      item: "ABP diastolisch"         # Invasive diastolic arterial pressure
+      item: "ABP diastolisch" # Invasive diastolic arterial pressure
       vital_category: "dbp"
       meas_site_name: "arterial_line"
     - itemid: 6680
-      item: "Niet invasieve bloeddruk diastolisch"  # Non-invasive diastolic
+      item: "Niet invasieve bloeddruk diastolisch" # Non-invasive diastolic
       vital_category: "dbp"
       meas_site_name: "cuff"
     - itemid: 8842
-      item: "ABP diastolisch II"      # Invasive diastolic, second line
+      item: "ABP diastolisch II" # Invasive diastolic, second line
       vital_category: "dbp"
       meas_site_name: "arterial_line_2"
 
     # ── Mean Arterial Pressure ──
     - itemid: 6642
-      item: "ABP gemiddeld"           # Invasive mean arterial pressure
+      item: "ABP gemiddeld" # Invasive mean arterial pressure
       vital_category: "map"
       meas_site_name: "arterial_line"
     - itemid: 6679
-      item: "Niet invasieve bloeddruk gemiddeld"  # Non-invasive MAP
+      item: "Niet invasieve bloeddruk gemiddeld" # Non-invasive MAP
       vital_category: "map"
       meas_site_name: "cuff"
     - itemid: 8843
-      item: "ABP gemiddeld II"        # Invasive MAP, second line
+      item: "ABP gemiddeld II" # Invasive MAP, second line
       vital_category: "map"
       meas_site_name: "arterial_line_2"
 
     # ── SpO2 ──
     - itemid: 6709
-      item: "Saturatie (Monitor)"     # Oxygen saturation via pulse oximetry
+      item: "Saturatie (Monitor)" # Oxygen saturation via pulse oximetry
       vital_category: "spo2"
       meas_site_name: "pulse_oximeter"
 
     # ── Respiratory Rate ──
     - itemid: 8874
-      item: "Ademfrequentie Monitor"  # Respiratory rate from bedside monitor
+      item: "Ademfrequentie Monitor" # Respiratory rate from bedside monitor
       vital_category: "respiratory_rate"
       meas_site_name: "monitor"
     - itemid: 12266
-      item: "Ademfreq."              # Respiratory rate (spontaneous+mechanical, ventilator)
+      item: "Ademfreq." # Respiratory rate (spontaneous+mechanical, ventilator)
       vital_category: "respiratory_rate"
       meas_site_name: "ventilator"
     - itemid: 7726
@@ -133,27 +132,27 @@ numericitems:
 
     # ── Temperature (all °C) ──
     - itemid: 8658
-      item: "Temp Bloed"             # Blood temperature
+      item: "Temp Bloed" # Blood temperature
       vital_category: "temp_c"
       meas_site_name: "blood"
     - itemid: 13058
-      item: "Temp Rectaal"           # Rectal temperature
+      item: "Temp Rectaal" # Rectal temperature
       vital_category: "temp_c"
       meas_site_name: "rectal"
     - itemid: 13060
-      item: "Temp Axillair"          # Axillary temperature
+      item: "Temp Axillair" # Axillary temperature
       vital_category: "temp_c"
       meas_site_name: "axillary"
     - itemid: 13061
-      item: "Temp Oraal"             # Oral temperature
+      item: "Temp Oraal" # Oral temperature
       vital_category: "temp_c"
       meas_site_name: "oral"
     - itemid: 13062
-      item: "Temp Oor"               # Tympanic/ear temperature
+      item: "Temp Oor" # Tympanic/ear temperature
       vital_category: "temp_c"
       meas_site_name: "tympanic"
     - itemid: 13063
-      item: "Temp Huid"              # Skin temperature
+      item: "Temp Huid" # Skin temperature
       vital_category: "temp_c"
       meas_site_name: "skin"
     - itemid: 8662
@@ -165,14 +164,14 @@ numericitems:
       vital_category: "temp_c"
       meas_site_name: "peripheral_2"
     - itemid: 13059
-      item: "Temp Lies"              # Groin temperature
+      item: "Temp Lies" # Groin temperature
       vital_category: "temp_c"
       meas_site_name: "groin"
     - itemid: 16110
-      item: "Temp Oesophagus"        # Esophageal temperature
+      item: "Temp Oesophagus" # Esophageal temperature
       vital_category: "temp_c"
       meas_site_name: "esophageal"
     - itemid: 13952
-      item: "Temp Blaas"             # Bladder temperature
+      item: "Temp Blaas" # Bladder temperature
       vital_category: "temp_c"
       meas_site_name: "bladder"

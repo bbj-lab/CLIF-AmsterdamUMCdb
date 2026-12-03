@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -7,7 +7,8 @@ import yaml
 @dataclass
 class ColumnSpec:
     source_column: str | None = None
-    transform: str = "direct"  # direct, value_map, range_extract, timestamp_convert, constant, derived
+    # direct, value_map, range_extract, timestamp_convert, constant, derived
+    transform: str = "direct"
     value_map: dict[str, str] | None = None
     default: str | None = None
     constant_value: str | None = None

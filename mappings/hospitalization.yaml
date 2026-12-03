@@ -9,18 +9,17 @@
 clif_table: "hospitalization"
 clif_version: "2.1"
 description: >
-  Maps AmsterdamUMCdb admissions.csv to CLIF hospitalization table.
-  One row per ICU admission.
+  Maps AmsterdamUMCdb admissions.csv to CLIF hospitalization table. One row per ICU admission.
 
 source:
   table: "admissions.csv"
 
 ids:
   hospitalization_id:
-    source_column: "admissionid"  # admissions.admissionid — unique ICU admission ID
+    source_column: "admissionid" # admissions.admissionid — unique ICU admission ID
     dtype: "str"
   patient_id:
-    source_column: "patientid"    # admissions.patientid — unique patient ID
+    source_column: "patientid" # admissions.patientid — unique patient ID
     dtype: "str"
 
 columns:
@@ -55,65 +54,65 @@ columns:
     transform: "value_map"
     value_map:
       # Deceased
-      "Overleden": "Expired"               # Overleden = Deceased
-      "6": "Expired"                        # Mortuarium met obductie = Mortuary with autopsy
-      "7": "Expired"                        # Mortuarium zonder obductie = Mortuary without autopsy
+      "Overleden": "Expired" # Overleden = Deceased
+      "6": "Expired" # Mortuarium met obductie = Mortuary with autopsy
+      "7": "Expired" # Mortuarium zonder obductie = Mortuary without autopsy
 
       # Home
-      "5": "Home"                           # Huis = Home
+      "5": "Home" # Huis = Home
 
       # Other hospital transfers
-      "2": "Acute Care Hospital"            # Afdeling ander ziekenhuis = Ward at another hospital
-      "4": "Acute Care Hospital"            # CCU/ICU ander ziekenhuis = ICU at another hospital
+      "2": "Acute Care Hospital" # Afdeling ander ziekenhuis = Ward at another hospital
+      "4": "Acute Care Hospital" # CCU/ICU ander ziekenhuis = ICU at another hospital
 
       # Unknown / Other
-      "1": "Missing"                        # .Vul in = Fill in (not specified)
-      "3": "Other"                          # Anders = Other
+      "1": "Missing" # .Vul in = Fill in (not specified)
+      "3": "Other" # Anders = Other
 
       # VU ICU departments (intra-hospital ICU-to-ICU transfer)
-      "8": "Other"                          # ICVC = IC Vrouwenkliniek (Women's Clinic ICU)
-      "9": "Other"                          # ICAR = IC Cardiology
-      "10": "Other"                         # ICVI = IC Cardiac Surgery
-      "12": "Other"                         # INEO = IC Neonatology
-      "13": "Other"                         # ISNY = IC Nephrology
+      "8": "Other" # ICVC = IC Vrouwenkliniek (Women's Clinic ICU)
+      "9": "Other" # ICAR = IC Cardiology
+      "10": "Other" # ICVI = IC Cardiac Surgery
+      "12": "Other" # INEO = IC Neonatology
+      "13": "Other" # ISNY = IC Nephrology
 
       # VU step-down / surgical wards
-      "14": "Other"                         # SCAR = Surgical Cardiology ward
-      "15": "Other"                         # SCCH = Surgical Cardiothoracic ward
-      "16": "Other"                         # MICV = Medical ICU overflow/stepdown ward
-      "17": "Other"                         # SNCH = Surgical Neurosurgery ward
+      "14": "Other" # SCAR = Surgical Cardiology ward
+      "15": "Other" # SCCH = Surgical Cardiothoracic ward
+      "16": "Other" # MICV = Medical ICU overflow/stepdown ward
+      "17": "Other" # SNCH = Surgical Neurosurgery ward
 
       # VU general wards (Verpleegafdeling = nursing ward)
-      "18": "Other"                         # VCAR = Cardiology ward
-      "19": "Other"                         # VCCH = Cardiothoracic Surgery ward
-      "20": "Other"                         # VEKV = Short-stay ward
-      "21": "Other"                         # VGAS = Gastroenterology ward
-      "22": "Other"                         # VGYN = Gynecology ward
-      "23": "Other"                         # VHEM = Hematology ward
-      "25": "Other"                         # VHON = Hematology/Oncology ward
-      "26": "Other"                         # VINW = Internal Medicine ward
-      "27": "Other"                         # VKCH = Pediatric Surgery ward
-      "29": "Other"                         # VKNO = ENT (Ear, Nose, Throat) ward
-      "31": "Other"                         # VLON = Pulmonology ward
-      "32": "Other"                         # VNCH = Neurosurgery ward
-      "33": "Other"                         # VNEU = Neurology ward
-      "35": "Other"                         # VOBS = Obstetrics ward
-      "36": "Other"                         # VONI = Oncology ward
-      "37": "Other"                         # VOOG = Ophthalmology ward
-      "38": "Other"                         # VORT = Orthopedics ward
-      "40": "Other"                         # VTRA = Traumatology ward
-      "41": "Other"                         # VVAT = Vascular Surgery ward
-      "42": "Other"                         # VVER = Nursing ward
-      "44": "Other"                         # DUHP = (unknown department)
-      "45": "Other"                         # VNCO = Neurosurgery/Oncology ward
-      "46": "Other"                         # VIG1 = General ward 1
-      "47": "Other"                         # VIG2 = General ward 2
-      "48": "Other"                         # VTRF = Transfer ward
-      "49": "Other"                         # VKKB_ = Pediatrics ward B
-      "50": "Other"                         # VKKC = Pediatrics ward C
+      "18": "Other" # VCAR = Cardiology ward
+      "19": "Other" # VCCH = Cardiothoracic Surgery ward
+      "20": "Other" # VEKV = Short-stay ward
+      "21": "Other" # VGAS = Gastroenterology ward
+      "22": "Other" # VGYN = Gynecology ward
+      "23": "Other" # VHEM = Hematology ward
+      "25": "Other" # VHON = Hematology/Oncology ward
+      "26": "Other" # VINW = Internal Medicine ward
+      "27": "Other" # VKCH = Pediatric Surgery ward
+      "29": "Other" # VKNO = ENT (Ear, Nose, Throat) ward
+      "31": "Other" # VLON = Pulmonology ward
+      "32": "Other" # VNCH = Neurosurgery ward
+      "33": "Other" # VNEU = Neurology ward
+      "35": "Other" # VOBS = Obstetrics ward
+      "36": "Other" # VONI = Oncology ward
+      "37": "Other" # VOOG = Ophthalmology ward
+      "38": "Other" # VORT = Orthopedics ward
+      "40": "Other" # VTRA = Traumatology ward
+      "41": "Other" # VVAT = Vascular Surgery ward
+      "42": "Other" # VVER = Nursing ward
+      "44": "Other" # DUHP = (unknown department)
+      "45": "Other" # VNCO = Neurosurgery/Oncology ward
+      "46": "Other" # VIG1 = General ward 1
+      "47": "Other" # VIG2 = General ward 2
+      "48": "Other" # VTRF = Transfer ward
+      "49": "Other" # VKKB_ = Pediatrics ward B
+      "50": "Other" # VKKC = Pediatrics ward C
 
       # Psychiatric
-      "51": "Psychiatric Hospital"          # VMPU = Medical Psychiatry Unit
+      "51": "Psychiatric Hospital" # VMPU = Medical Psychiatry Unit
     default: "Other"
     name_map:
       "Overleden": "Overleden"
@@ -187,30 +186,38 @@ columns:
 derivation_rules:
   admission_type_from_urgency_origin:
     description: >
-      Derives admission_type_category from urgency (0=planned, 1=unplanned)
-      and origin (Dutch department name).
+      Derives admission_type_category from urgency (0=planned, 1=unplanned) and origin (Dutch
+      department name).
     rules:
-      - condition: { urgency: 1, origin_contains: "Eerste Hulp" }          # Unplanned + ED (any hospital)
+      - condition: { urgency: 1, origin_contains: "Eerste Hulp" } # Unplanned + ED (any hospital)
         result: "ed"
-      - condition: { urgency: 1, origin_contains: "ander ziekenhuis", origin_not_contains: "Eerste Hulp" }  # Unplanned + other hospital (non-ED)
+      - condition: {
+            urgency: 1,
+            origin_contains: "ander ziekenhuis",
+            origin_not_contains: "Eerste Hulp",
+          } # Unplanned + other hospital (non-ED)
         result: "osh"
-      - condition: { urgency: 1, origin_contains: "zelfde ziekenhuis", origin_not_contains: "Eerste Hulp" } # Unplanned + same hospital (non-ED)
+      - condition: {
+            urgency: 1,
+            origin_contains: "zelfde ziekenhuis",
+            origin_not_contains: "Eerste Hulp",
+          } # Unplanned + same hospital (non-ED)
         result: "direct"
-      - condition: { urgency: 1, origin_equals: "Huis" }                   # Unplanned + from home
+      - condition: { urgency: 1, origin_equals: "Huis" } # Unplanned + from home
         result: "ed"
-      - condition: { urgency: 1, origin_is_empty: true }                   # Unplanned + not recorded
+      - condition: { urgency: 1, origin_is_empty: true } # Unplanned + not recorded
         result: "ed"
-      - condition: { urgency: 1 }                                          # Unplanned + anything else (e.g., "Anders")
+      - condition: { urgency: 1 } # Unplanned + anything else (e.g., "Anders")
         result: "other"
-      - condition: { urgency: 0, origin_contains: "zelfde ziekenhuis" }    # Planned + same hospital
+      - condition: { urgency: 0, origin_contains: "zelfde ziekenhuis" } # Planned + same hospital
         result: "direct"
-      - condition: { urgency: 0, origin_contains: "ander ziekenhuis" }     # Planned + other hospital
+      - condition: { urgency: 0, origin_contains: "ander ziekenhuis" } # Planned + other hospital
         result: "osh"
-      - condition: { urgency: 0, origin_equals: "Huis" }                   # Planned + from home
+      - condition: { urgency: 0, origin_equals: "Huis" } # Planned + from home
         result: "elective"
-      - condition: { urgency: 0, origin_is_empty: true }                   # Planned + not recorded
+      - condition: { urgency: 0, origin_is_empty: true } # Planned + not recorded
         result: "elective"
-      - condition: { urgency: 0 }                                          # Planned + anything else
+      - condition: { urgency: 0 } # Planned + anything else
         result: "other"
-      - condition: {}                                                      # Catchall
+      - condition: {} # Catchall
         result: "other"

@@ -42,8 +42,18 @@ def call(url: str, payload: list[int] | None = None):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--webapi", default=DEFAULT_WEBAPI, help=f"OHDSI WebAPI base URL (default: {DEFAULT_WEBAPI})")
-    parser.add_argument("--source-key", help="WebAPI source whose vocabulary to use (default: the server's priority vocabulary)")
+    parser.add_argument(
+        "--webapi",
+        default=DEFAULT_WEBAPI,
+        help=f"OHDSI WebAPI base URL (default: {DEFAULT_WEBAPI})",
+    )
+    parser.add_argument(
+        "--source-key",
+        help=(
+            "WebAPI source whose vocabulary to use "
+            "(default: the server's priority vocabulary)"
+        ),
+    )
     args = parser.parse_args()
 
     with open(REPO / "mappings" / "patient_procedures.yaml") as f:
@@ -57,7 +67,10 @@ def main() -> None:
         pl.read_csv(REPO / amstel["path"], infer_schema_length=1000)
         .filter(
             (pl.col(amstel["concept_id_column"]) != 0)
-            & (pl.col(amstel["domain_id_column"]) == amstel.get("domain_filter", "Procedure"))
+            & (
+                pl.col(amstel["domain_id_column"])
+                == amstel.get("domain_filter", "Procedure")
+            )
         )
         .select(
             pl.col(amstel["concept_id_column"]).cast(pl.Int64).alias("concept_id"),
@@ -70,7 +83,10 @@ def main() -> None:
     base = args.webapi.rstrip("/")
     key = args.source_key or call(f"{base}/source/priorityVocabulary")["sourceKey"]
     version = call(f"{base}/vocabulary/{key}/info").get("version", "unknown")
-    found = pl.DataFrame(call(f"{base}/vocabulary/{key}/lookup/identifiers", ids), infer_schema_length=None).select(
+    found = pl.DataFrame(
+        call(f"{base}/vocabulary/{key}/lookup/identifiers", ids),
+        infer_schema_length=None,
+    ).select(
         pl.col("CONCEPT_ID").cast(pl.Int64).alias(codes["concept_id_column"]),
         pl.col("CONCEPT_CODE").cast(pl.Utf8).alias(codes["code_column"]),
         pl.col("CONCEPT_NAME").alias("concept_name"),
@@ -82,21 +98,39 @@ def main() -> None:
 
     missing = sorted(set(ids) - set(found[codes["concept_id_column"]].to_list()))
     if missing:
-        sys.exit(f"Not found in vocabulary {key} ({version}): {missing}. Nothing written.")
-    unmapped = found.filter(~pl.col(codes["vocabulary_column"]).is_in(list(codes["format_map"])))
-    if unmapped.height:
-        sys.exit(f"Vocabularies missing from format_map in patient_procedures.yaml:\n{unmapped}\nNothing written.")
-
-    renamed = amstel_concepts.join(found, left_on="concept_id", right_on=codes["concept_id_column"]).filter(
-        pl.col("amstel_name") != pl.col("concept_name")
+        sys.exit(
+            f"Not found in vocabulary {key} ({version}): {missing}. Nothing written."
+        )
+    unmapped = found.filter(
+        ~pl.col(codes["vocabulary_column"]).is_in(list(codes["format_map"]))
     )
+    if unmapped.height:
+        sys.exit(
+            "Vocabularies missing from format_map in patient_procedures.yaml:\n"
+            f"{unmapped}\nNothing written."
+        )
+
+    renamed = amstel_concepts.join(
+        found, left_on="concept_id", right_on=codes["concept_id_column"]
+    ).filter(pl.col("amstel_name") != pl.col("concept_name"))
     for row in renamed.iter_rows(named=True):
-        print(f"Name differs for {row['concept_id']}: AMSTEL '{row['amstel_name']}', vocabulary '{row['concept_name']}'")
+        print(
+            f"Name differs for {row['concept_id']}: AMSTEL '{row['amstel_name']}', "
+            f"vocabulary '{row['concept_name']}'"
+        )
 
     found = found.sort(codes["concept_id_column"])
     found.write_csv(out_path)
-    counts = ", ".join(f"{v} {n}" for v, n in found[codes["vocabulary_column"]].value_counts(sort=True).iter_rows())
-    print(f"Wrote {found.height} concepts ({counts}) from {base}, source {key}, vocabulary {version}, to {codes['path']}")
+    counts = ", ".join(
+        f"{v} {n}"
+        for v, n in found[codes["vocabulary_column"]]
+        .value_counts(sort=True)
+        .iter_rows()
+    )
+    print(
+        f"Wrote {found.height} concepts ({counts}) from {base}, source {key}, "
+        f"vocabulary {version}, to {codes['path']}"
+    )
 
 
 if __name__ == "__main__":

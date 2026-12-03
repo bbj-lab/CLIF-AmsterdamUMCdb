@@ -5,8 +5,8 @@
 clif_table: "labs"
 clif_version: "2.1"
 description: >
-  Maps AmsterdamUMCdb numericitems.csv lab results to CLIF labs table.
-  71 itemids across 42 CLIF lab categories with unit conversions.
+  Maps AmsterdamUMCdb numericitems.csv lab results to CLIF labs table. 71 itemids across 42 CLIF lab
+  categories with unit conversions.
 
 source:
   table: "admissions.csv"
@@ -44,61 +44,61 @@ numericitems:
     # BLOOD GAS (blood_gas) — 10 items
     # ═══════════════════════════════════════════════════════════════════════
     - itemid: 12310
-      item: "pH (bloed)"                  # Blood pH (new system)
+      item: "pH (bloed)" # Blood pH (new system)
       lab_category: "ph_arterial"
       lab_order_category: "blood_gas"
       reference_unit: "(no units)"
       conversion_factor: 1.0
     - itemid: 6848
-      item: "PH"                          # Blood pH (old system)
+      item: "PH" # Blood pH (old system)
       lab_category: "ph_arterial"
       lab_order_category: "blood_gas"
       reference_unit: "(no units)"
       conversion_factor: 1.0
     - itemid: 9990
-      item: "pCO2 (bloed)"               # Partial pressure CO2 (new)
+      item: "pCO2 (bloed)" # Partial pressure CO2 (new)
       lab_category: "pco2_arterial"
       lab_order_category: "blood_gas"
       reference_unit: "mmHg"
       conversion_factor: 1.0
     - itemid: 6846
-      item: "PCO2"                        # Partial pressure CO2 (old)
+      item: "PCO2" # Partial pressure CO2 (old)
       lab_category: "pco2_arterial"
       lab_order_category: "blood_gas"
       reference_unit: "mmHg"
       conversion_factor: 1.0
     - itemid: 21213
-      item: "PCO2 (bloed) - kPa"         # Partial pressure CO2 reported in kPa (mostly 2010-2016)
+      item: "PCO2 (bloed) - kPa" # Partial pressure CO2 reported in kPa (mostly 2010-2016)
       lab_category: "pco2_arterial"
       lab_order_category: "blood_gas"
       reference_unit: "mmHg"
-      conversion_factor: 7.50061683     # kPa → mmHg (factor used in AmsterdamUMCdb pO2_pCO2_FiO2.sql)
+      conversion_factor: 7.50061683 # kPa → mmHg (factor used in AmsterdamUMCdb pO2_pCO2_FiO2.sql)
     - itemid: 9996
-      item: "PO2 (bloed)"                # Partial pressure O2 (new)
+      item: "PO2 (bloed)" # Partial pressure O2 (new)
       lab_category: "po2_arterial"
       lab_order_category: "blood_gas"
       reference_unit: "mmHg"
       conversion_factor: 1.0
     - itemid: 7433
-      item: "PO2"                         # Partial pressure O2 (old)
+      item: "PO2" # Partial pressure O2 (old)
       lab_category: "po2_arterial"
       lab_order_category: "blood_gas"
       reference_unit: "mmHg"
       conversion_factor: 1.0
     - itemid: 21214
-      item: "PO2 (bloed) - kPa"          # Partial pressure O2 reported in kPa (mostly 2010-2016)
+      item: "PO2 (bloed) - kPa" # Partial pressure O2 reported in kPa (mostly 2010-2016)
       lab_category: "po2_arterial"
       lab_order_category: "blood_gas"
       reference_unit: "mmHg"
-      conversion_factor: 7.50061683     # kPa → mmHg (factor used in AmsterdamUMCdb pO2_pCO2_FiO2.sql)
+      conversion_factor: 7.50061683 # kPa → mmHg (factor used in AmsterdamUMCdb pO2_pCO2_FiO2.sql)
     - itemid: 12311
-      item: "O2-Saturatie (bloed)"        # O2 saturation (blood gas)
+      item: "O2-Saturatie (bloed)" # O2 saturation (blood gas)
       lab_category: "so2_arterial"
       lab_order_category: "blood_gas"
       reference_unit: "%"
       conversion_factor: 1.0
     - itemid: 9992
-      item: "Act.HCO3 (bloed)"           # Actual bicarbonate
+      item: "Act.HCO3 (bloed)" # Actual bicarbonate
       lab_category: "bicarbonate"
       lab_order_category: "blood_gas"
       reference_unit: "mmol/L"
@@ -111,25 +111,25 @@ numericitems:
     # ═══════════════════════════════════════════════════════════════════════
     # ── Sodium (mmol/L → mmol/L, no conversion) ──
     - itemid: 9924
-      item: "Natrium (bloed)"             # Sodium, chemistry lab
+      item: "Natrium (bloed)" # Sodium, chemistry lab
       lab_category: "sodium"
       lab_order_category: "bmp"
       reference_unit: "mmol/L"
       conversion_factor: 1.0
     - itemid: 10284
-      item: "Na (onv.ISE) (bloed)"        # Sodium, ISE (point-of-care)
+      item: "Na (onv.ISE) (bloed)" # Sodium, ISE (point-of-care)
       lab_category: "sodium"
       lab_order_category: "bmp"
       reference_unit: "mmol/L"
       conversion_factor: 1.0
     - itemid: 9555
-      item: "Natrium Astrup"              # Sodium, blood gas analyzer
+      item: "Natrium Astrup" # Sodium, blood gas analyzer
       lab_category: "sodium"
       lab_order_category: "bmp"
       reference_unit: "mmol/L"
       conversion_factor: 1.0
     - itemid: 6840
-      item: "Natrium"                     # Sodium (old system)
+      item: "Natrium" # Sodium (old system)
       lab_category: "sodium"
       lab_order_category: "bmp"
       reference_unit: "mmol/L"
@@ -137,25 +137,25 @@ numericitems:
 
     # ── Potassium (mmol/L → mmol/L) ──
     - itemid: 9927
-      item: "Kalium (bloed)"             # Potassium, chemistry lab
+      item: "Kalium (bloed)" # Potassium, chemistry lab
       lab_category: "potassium"
       lab_order_category: "bmp"
       reference_unit: "mmol/L"
       conversion_factor: 1.0
     - itemid: 10285
-      item: "K (onv.ISE) (bloed)"        # Potassium, ISE
+      item: "K (onv.ISE) (bloed)" # Potassium, ISE
       lab_category: "potassium"
       lab_order_category: "bmp"
       reference_unit: "mmol/L"
       conversion_factor: 1.0
     - itemid: 9556
-      item: "Kalium Astrup"              # Potassium, blood gas analyzer
+      item: "Kalium Astrup" # Potassium, blood gas analyzer
       lab_category: "potassium"
       lab_order_category: "bmp"
       reference_unit: "mmol/L"
       conversion_factor: 1.0
     - itemid: 6835
-      item: "Kalium"                     # Potassium (old system)
+      item: "Kalium" # Potassium (old system)
       lab_category: "potassium"
       lab_order_category: "bmp"
       reference_unit: "mmol/L"
@@ -163,7 +163,7 @@ numericitems:
 
     # ── Chloride (mmol/L → mmol/L) ──
     - itemid: 14413
-      item: "Cl (onv.ISE) (bloed)"       # Chloride, ISE
+      item: "Cl (onv.ISE) (bloed)" # Chloride, ISE
       lab_category: "chloride"
       lab_order_category: "bmp"
       reference_unit: "mmol/L"
@@ -171,13 +171,13 @@ numericitems:
 
     # ── Creatinine (µmol/L → mg/dL, ÷88.4) ──
     - itemid: 9941
-      item: "Kreatinine (bloed)"         # Creatinine (new system)
+      item: "Kreatinine (bloed)" # Creatinine (new system)
       lab_category: "creatinine"
       lab_order_category: "bmp"
       reference_unit: "mg/dL"
-      conversion_factor: 0.01131        # 1/88.4
+      conversion_factor: 0.01131 # 1/88.4
     - itemid: 6836
-      item: "Kreatinine"                 # Creatinine (old system)
+      item: "Kreatinine" # Creatinine (old system)
       lab_category: "creatinine"
       lab_order_category: "bmp"
       reference_unit: "mg/dL"
@@ -185,19 +185,19 @@ numericitems:
 
     # ── Glucose (mmol/L → mg/dL, ×18.016) ──
     - itemid: 9947
-      item: "Glucose (bloed)"            # Glucose, chemistry lab
+      item: "Glucose (bloed)" # Glucose, chemistry lab
       lab_category: "glucose_serum"
       lab_order_category: "bmp"
       reference_unit: "mg/dL"
       conversion_factor: 18.016
     - itemid: 9557
-      item: "Glucose Astrup"             # Glucose, blood gas analyzer
+      item: "Glucose Astrup" # Glucose, blood gas analyzer
       lab_category: "glucose_serum"
       lab_order_category: "bmp"
       reference_unit: "mg/dL"
       conversion_factor: 18.016
     - itemid: 6833
-      item: "Glucose Bloed"              # Glucose (old system)
+      item: "Glucose Bloed" # Glucose (old system)
       lab_category: "glucose_serum"
       lab_order_category: "bmp"
       reference_unit: "mg/dL"
@@ -205,13 +205,13 @@ numericitems:
 
     # ── Calcium total (mmol/L → mg/dL, ×4.008) ──
     - itemid: 9933
-      item: "Calcium totaal (bloed)"     # Calcium total (new)
+      item: "Calcium totaal (bloed)" # Calcium total (new)
       lab_category: "calcium_total"
       lab_order_category: "misc"
       reference_unit: "mg/dL"
       conversion_factor: 4.008
     - itemid: 6817
-      item: "Calcium"                    # Calcium (old system)
+      item: "Calcium" # Calcium (old system)
       lab_category: "calcium_total"
       lab_order_category: "misc"
       reference_unit: "mg/dL"
@@ -219,7 +219,7 @@ numericitems:
 
     # ── Calcium ionized (mmol/L → mg/dL, ×4.008) ──
     - itemid: 10267
-      item: "Ca-ion (7.4) (bloed)"       # Ionized calcium
+      item: "Ca-ion (7.4) (bloed)" # Ionized calcium
       lab_category: "calcium_ionized"
       lab_order_category: "bmp"
       reference_unit: "mg/dL"
@@ -227,13 +227,13 @@ numericitems:
 
     # ── BUN/Urea (mmol/L urea → mg/dL BUN, ×2.802) ──
     - itemid: 9943
-      item: "Ureum (bloed)"             # Urea (new system)
+      item: "Ureum (bloed)" # Urea (new system)
       lab_category: "bun"
       lab_order_category: "bmp"
       reference_unit: "mg/dL"
       conversion_factor: 2.802
     - itemid: 6850
-      item: "Ureum"                      # Urea (old system)
+      item: "Ureum" # Urea (old system)
       lab_category: "bun"
       lab_order_category: "bmp"
       reference_unit: "mg/dL"
@@ -244,19 +244,19 @@ numericitems:
     # ═══════════════════════════════════════════════════════════════════════
     # ── Hemoglobin (mmol/L → g/dL, ×1.6114) ──
     - itemid: 9960
-      item: "Hb (bloed)"                # Hemoglobin, lab
+      item: "Hb (bloed)" # Hemoglobin, lab
       lab_category: "hemoglobin"
       lab_order_category: "cbc"
       reference_unit: "g/dL"
       conversion_factor: 1.6114
     - itemid: 10286
-      item: "Hb(v.Bgs) (bloed)"         # Hemoglobin, blood gas
+      item: "Hb(v.Bgs) (bloed)" # Hemoglobin, blood gas
       lab_category: "hemoglobin"
       lab_order_category: "cbc"
       reference_unit: "g/dL"
       conversion_factor: 1.6114
     - itemid: 6778
-      item: "Hemoglobine"               # Hemoglobin (old system)
+      item: "Hemoglobine" # Hemoglobin (old system)
       lab_category: "hemoglobin"
       lab_order_category: "cbc"
       reference_unit: "g/dL"
@@ -264,7 +264,7 @@ numericitems:
 
     # ── WBC (10^9/L = 10^3/µL, no conversion) ──
     - itemid: 9965
-      item: "Leuco's (bloed)"           # White blood cell count
+      item: "Leuco's (bloed)" # White blood cell count
       lab_category: "wbc"
       lab_order_category: "cbc"
       reference_unit: "10^3/uL"
@@ -272,7 +272,7 @@ numericitems:
 
     # ── Platelets (10^9/L = 10^3/µL) ──
     - itemid: 9964
-      item: "Thrombo's (bloed)"          # Platelet count
+      item: "Thrombo's (bloed)" # Platelet count
       lab_category: "platelet_count"
       lab_order_category: "cbc"
       reference_unit: "10^3/uL"
@@ -280,49 +280,49 @@ numericitems:
 
     # ── Differential counts ──
     - itemid: 11846
-      item: "Lymfocyten % (bloed)"      # Lymphocytes %
+      item: "Lymfocyten % (bloed)" # Lymphocytes %
       lab_category: "lymphocytes_percent"
       lab_order_category: "cbc"
       reference_unit: "%"
       conversion_factor: 1.0
     - itemid: 14258
-      item: "Lymfocyten (bloed)"         # Lymphocytes absolute
+      item: "Lymfocyten (bloed)" # Lymphocytes absolute
       lab_category: "lymphocytes_absolute"
       lab_order_category: "cbc"
       reference_unit: "10^3/uL"
       conversion_factor: 1.0
     - itemid: 11850
-      item: "Monocyten % (bloed)"        # Monocytes %
+      item: "Monocyten % (bloed)" # Monocytes %
       lab_category: "monocytes_percent"
       lab_order_category: "cbc"
       reference_unit: "%"
       conversion_factor: 1.0
     - itemid: 14260
-      item: "Monocyten (bloed)"          # Monocytes absolute
+      item: "Monocyten (bloed)" # Monocytes absolute
       lab_category: "monocytes_absolute"
       lab_order_category: "cbc"
       reference_unit: "10^3/uL"
       conversion_factor: 1.0
     - itemid: 11856
-      item: "Neutro's % app (bloed)"     # Neutrophils %
+      item: "Neutro's % app (bloed)" # Neutrophils %
       lab_category: "neutrophils_percent"
       lab_order_category: "cbc"
       reference_unit: "%"
       conversion_factor: 1.0
     - itemid: 14254
-      item: "Neutro's app (bloed)"       # Neutrophils absolute
+      item: "Neutro's app (bloed)" # Neutrophils absolute
       lab_category: "neutrophils_absolute"
       lab_order_category: "cbc"
       reference_unit: "10^3/uL"
       conversion_factor: 1.0
     - itemid: 11710
-      item: "Baso % (bloed)"             # Basophils %
+      item: "Baso % (bloed)" # Basophils %
       lab_category: "basophils_percent"
       lab_order_category: "cbc"
       reference_unit: "%"
       conversion_factor: 1.0
     - itemid: 14256
-      item: "Baso (bloed)"               # Basophils absolute
+      item: "Baso (bloed)" # Basophils absolute
       lab_category: "basophils_absolute"
       lab_order_category: "cbc"
       reference_unit: "10^3/uL"
@@ -332,37 +332,37 @@ numericitems:
     # COAGULATION (coags) — 5 items
     # ═══════════════════════════════════════════════════════════════════════
     - itemid: 6789
-      item: "Protrombinetijd"            # Prothrombin time (old, seconds)
+      item: "Protrombinetijd" # Prothrombin time (old, seconds)
       lab_category: "pt"
       lab_order_category: "coags"
       reference_unit: "sec"
       conversion_factor: 1.0
     - itemid: 11944
-      item: "APTT  (bloed)"             # aPTT (new system)
+      item: "APTT  (bloed)" # aPTT (new system)
       lab_category: "ptt"
       lab_order_category: "coags"
       reference_unit: "sec"
       conversion_factor: 1.0
     - itemid: 17982
-      item: "APTT (bloed)"              # aPTT (newer system)
+      item: "APTT (bloed)" # aPTT (newer system)
       lab_category: "ptt"
       lab_order_category: "coags"
       reference_unit: "sec"
       conversion_factor: 1.0
     - itemid: 6771
-      item: "Cephalinetyd"              # aPTT (old system)
+      item: "Cephalinetyd" # aPTT (old system)
       lab_category: "ptt"
       lab_order_category: "coags"
       reference_unit: "sec"
       conversion_factor: 1.0
     - itemid: 11893
-      item: "Prothrombinetijd (bloed)"   # INR (new system, instrument 1)
+      item: "Prothrombinetijd (bloed)" # INR (new system, instrument 1)
       lab_category: "inr"
       lab_order_category: "coags"
       reference_unit: "(no units)"
       conversion_factor: 1.0
     - itemid: 11894
-      item: "Prothrombinetijd  (bloed)"  # INR (new system, instrument 2)
+      item: "Prothrombinetijd  (bloed)" # INR (new system, instrument 2)
       lab_category: "inr"
       lab_order_category: "coags"
       reference_unit: "(no units)"
@@ -373,13 +373,13 @@ numericitems:
     # ═══════════════════════════════════════════════════════════════════════
     # ── ALT / ALAT (E/L = U/L) ──
     - itemid: 11978
-      item: "ALAT (bloed)"              # ALT (new system)
+      item: "ALAT (bloed)" # ALT (new system)
       lab_category: "alt"
       lab_order_category: "lft"
       reference_unit: "U/L"
       conversion_factor: 1.0
     - itemid: 6800
-      item: "ALAT"                       # ALT (old system)
+      item: "ALAT" # ALT (old system)
       lab_category: "alt"
       lab_order_category: "lft"
       reference_unit: "U/L"
@@ -387,13 +387,13 @@ numericitems:
 
     # ── AST / ASAT ──
     - itemid: 11990
-      item: "ASAT (bloed)"              # AST (new system)
+      item: "ASAT (bloed)" # AST (new system)
       lab_category: "ast"
       lab_order_category: "lft"
       reference_unit: "U/L"
       conversion_factor: 1.0
     - itemid: 6806
-      item: "ASAT"                       # AST (old system)
+      item: "ASAT" # AST (old system)
       lab_category: "ast"
       lab_order_category: "lft"
       reference_unit: "U/L"
@@ -401,13 +401,13 @@ numericitems:
 
     # ── Alkaline Phosphatase ──
     - itemid: 11984
-      item: "Alk.Fosf. (bloed)"         # Alk Phos (new system)
+      item: "Alk.Fosf. (bloed)" # Alk Phos (new system)
       lab_category: "alkaline_phosphatase"
       lab_order_category: "lft"
       reference_unit: "U/L"
       conversion_factor: 1.0
     - itemid: 6803
-      item: "Alk. Fosfatase"             # Alk Phos (old system)
+      item: "Alk. Fosfatase" # Alk Phos (old system)
       lab_category: "alkaline_phosphatase"
       lab_order_category: "lft"
       reference_unit: "U/L"
@@ -415,21 +415,21 @@ numericitems:
 
     # ── Bilirubin total (µmol/L → mg/dL, ÷17.1) ──
     - itemid: 9945
-      item: "Bilirubine (bloed)"         # Bilirubin total
+      item: "Bilirubine (bloed)" # Bilirubin total
       lab_category: "bilirubin_total"
       lab_order_category: "lft"
       reference_unit: "mg/dL"
-      conversion_factor: 0.05848        # 1/17.1
+      conversion_factor: 0.05848 # 1/17.1
 
     # ── Albumin (g/L → g/dL, ÷10) ──
     - itemid: 9975
-      item: "Albumine (imm.) (bloed)"    # Albumin, immunoassay (new)
+      item: "Albumine (imm.) (bloed)" # Albumin, immunoassay (new)
       lab_category: "albumin"
       lab_order_category: "lft"
       reference_unit: "g/dL"
       conversion_factor: 0.1
     - itemid: 6801
-      item: "Albumine chemisch"          # Albumin, chemistry (old)
+      item: "Albumine chemisch" # Albumin, chemistry (old)
       lab_category: "albumin"
       lab_order_category: "lft"
       reference_unit: "g/dL"
@@ -437,7 +437,7 @@ numericitems:
 
     # ── Total Protein (g/L → g/dL, ÷10) ──
     - itemid: 9939
-      item: "Pls.Totaal Eiwit (bloed)"   # Total protein
+      item: "Pls.Totaal Eiwit (bloed)" # Total protein
       lab_category: "total_protein"
       lab_order_category: "lft"
       reference_unit: "g/dL"
@@ -448,7 +448,7 @@ numericitems:
     # ═══════════════════════════════════════════════════════════════════════
     # ── Lactate (mmol/L → mmol/L) ──
     - itemid: 10053
-      item: "Lactaat (bloed)"            # Lactate
+      item: "Lactaat (bloed)" # Lactate
       lab_category: "lactate"
       lab_order_category: "misc"
       reference_unit: "mmol/L"
@@ -456,13 +456,13 @@ numericitems:
 
     # ── CRP (mg/L → mg/L) ──
     - itemid: 10079
-      item: "CRP (bloed)"               # C-reactive protein (new)
+      item: "CRP (bloed)" # C-reactive protein (new)
       lab_category: "crp"
       lab_order_category: "misc"
       reference_unit: "mg/L"
       conversion_factor: 1.0
     - itemid: 6825
-      item: "CRP"                        # CRP (old system)
+      item: "CRP" # CRP (old system)
       lab_category: "crp"
       lab_order_category: "misc"
       reference_unit: "mg/L"
@@ -470,13 +470,13 @@ numericitems:
 
     # ── LDH (E/L = U/L) ──
     - itemid: 12023
-      item: "LD (bloed)"                # LDH (new system)
+      item: "LD (bloed)" # LDH (new system)
       lab_category: "ldh"
       lab_order_category: "misc"
       reference_unit: "U/L"
       conversion_factor: 1.0
     - itemid: 6838
-      item: "LDH"                        # LDH (old system)
+      item: "LDH" # LDH (old system)
       lab_category: "ldh"
       lab_order_category: "misc"
       reference_unit: "U/L"
@@ -484,7 +484,7 @@ numericitems:
 
     # ── Troponin T (µg/L → ng/L, ×1000) ──
     - itemid: 10407
-      item: "TroponineT (bloed)"         # Troponin T
+      item: "TroponineT (bloed)" # Troponin T
       lab_category: "troponin_t"
       lab_order_category: "misc"
       reference_unit: "ng/L"
@@ -492,7 +492,7 @@ numericitems:
 
     # ── ESR (mm/uur = mm/hour) ──
     - itemid: 11902
-      item: "Bezinking (bloed)"          # Erythrocyte sedimentation rate
+      item: "Bezinking (bloed)" # Erythrocyte sedimentation rate
       lab_category: "esr"
       lab_order_category: "misc"
       reference_unit: "mm/hour"
@@ -500,7 +500,7 @@ numericitems:
 
     # ── Ferritin (µg/L = ng/mL, 1:1) ──
     - itemid: 10162
-      item: "Ferritine (bloed)"          # Ferritin
+      item: "Ferritine (bloed)" # Ferritin
       lab_category: "ferritin"
       lab_order_category: "misc"
       reference_unit: "ng/mL"
@@ -508,7 +508,7 @@ numericitems:
 
     # ── Procalcitonin (µg/L = ng/mL, 1:1) ──
     - itemid: 15775
-      item: "Procalcitonine (bloed)"     # Procalcitonin
+      item: "Procalcitonine (bloed)" # Procalcitonin
       lab_category: "procalcitonin"
       lab_order_category: "misc"
       reference_unit: "ng/mL"
@@ -516,13 +516,13 @@ numericitems:
 
     # ── Phosphate (mmol/L → mg/dL, ×3.097) ──
     - itemid: 9935
-      item: "Fosfaat (bloed)"            # Phosphate (new system)
+      item: "Fosfaat (bloed)" # Phosphate (new system)
       lab_category: "phosphate"
       lab_order_category: "misc"
       reference_unit: "mg/dL"
       conversion_factor: 3.097
     - itemid: 6828
-      item: "Fosfaat"                    # Phosphate (old system)
+      item: "Fosfaat" # Phosphate (old system)
       lab_category: "phosphate"
       lab_order_category: "misc"
       reference_unit: "mg/dL"
@@ -530,13 +530,13 @@ numericitems:
 
     # ── Magnesium (mmol/L → mg/dL, ×2.431) ──
     - itemid: 9952
-      item: "Magnesium (bloed)"          # Magnesium (new system)
+      item: "Magnesium (bloed)" # Magnesium (new system)
       lab_category: "magnesium"
       lab_order_category: "misc"
       reference_unit: "mg/dL"
       conversion_factor: 2.431
     - itemid: 6839
-      item: "Magnesium"                  # Magnesium (old system)
+      item: "Magnesium" # Magnesium (old system)
       lab_category: "magnesium"
       lab_order_category: "misc"
       reference_unit: "mg/dL"

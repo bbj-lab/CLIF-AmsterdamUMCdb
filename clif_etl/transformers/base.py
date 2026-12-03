@@ -12,8 +12,7 @@ class BaseTransformer(ABC):
         self.mapping = mapping
 
     @abstractmethod
-    def transform(self) -> pl.LazyFrame:
-        ...
+    def transform(self) -> pl.LazyFrame: ...
 
     def scan_source(self) -> pl.LazyFrame:
         source_path = self.config.input_path / self.mapping.source_table
@@ -22,12 +21,8 @@ class BaseTransformer(ABC):
         # processitems, freetextitems) are GLOBAL: ms since the patient's first
         # admission. The epoch must come from admissioncount==1's yeargroup.
         # build_timestamp_expr() uses _epoch_yeargroup for all timestamp conversions.
-        first_yg = (
-            lf.filter(pl.col("admissioncount") == 1)
-            .select(
-                pl.col("patientid"),
-                pl.col("admissionyeargroup").alias("_epoch_yeargroup"),
-            )
+        first_yg = lf.filter(pl.col("admissioncount") == 1).select(
+            pl.col("patientid"), pl.col("admissionyeargroup").alias("_epoch_yeargroup")
         )
         return lf.join(first_yg, on="patientid", how="left", maintain_order="left")
 
@@ -39,12 +34,8 @@ class BaseTransformer(ABC):
         """
         admissions_path = self.config.input_path / "admissions.csv"
         adm = pl.scan_csv(admissions_path, infer_schema_length=10000)
-        first_yg = (
-            adm.filter(pl.col("admissioncount") == 1)
-            .select(
-                pl.col("patientid"),
-                pl.col("admissionyeargroup").alias("_epoch_yeargroup"),
-            )
+        first_yg = adm.filter(pl.col("admissioncount") == 1).select(
+            pl.col("patientid"), pl.col("admissionyeargroup").alias("_epoch_yeargroup")
         )
         return (
             adm.join(first_yg, on="patientid", how="left", maintain_order="left")

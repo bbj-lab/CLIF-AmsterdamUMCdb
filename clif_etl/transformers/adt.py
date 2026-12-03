@@ -37,8 +37,8 @@ class AdtTransformer(BaseTransformer):
             "hospital_type",
         )
         # CLIF ETL guide, ADT step 4a: remove zero-duration stays (in_dttm == out_dttm).
-        # Only ICU/MC episode records can qualify: destination records have a null out_dttm.
-        # The hospitalization rows are kept (CHANGES.md, fix 23).
+        # Only ICU/MC episode records can qualify: destination records have a null
+        # out_dttm. The hospitalization rows are kept (CHANGES.md, fix 23).
         icu_records = icu_records.filter(
             (pl.col("out_dttm") != pl.col("in_dttm")).fill_null(True)
         )
@@ -58,7 +58,7 @@ class AdtTransformer(BaseTransformer):
 
         ward_records = (
             lf.with_columns(
-                pl.col("destination").cast(pl.Utf8).fill_null("").alias("_dest"),
+                pl.col("destination").cast(pl.Utf8).fill_null("").alias("_dest")
             )
             .filter(pl.col("_dest").is_in(dest_codes))
             .with_columns(

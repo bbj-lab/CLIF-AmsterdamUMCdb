@@ -73,9 +73,7 @@ class RespiratorySupportTransformer(BaseTransformer):
         result = self._join_tracheostomy(result, trach_df)
 
         # Join admission lookup for hospitalization_id + _epoch_yeargroup
-        result = result.join(
-            self._admission_lookup(), on="admissionid", how="inner"
-        )
+        result = result.join(self._admission_lookup(), on="admissionid", how="inner")
 
         # Build final CLIF columns
         ts_config = self.config.timestamp
@@ -112,9 +110,7 @@ class RespiratorySupportTransformer(BaseTransformer):
 
         source_path = self.config.input_path / ni_config["source_table"]
         lf = (
-            pl.scan_csv(
-                source_path, infer_schema_length=10000, encoding="utf8-lossy"
-            )
+            pl.scan_csv(source_path, infer_schema_length=10000, encoding="utf8-lossy")
             .filter(pl.col("itemid").is_in(item_ids))
             .select("admissionid", "itemid", ni_config["timestamp_column"], "value")
         )
@@ -142,7 +138,9 @@ class RespiratorySupportTransformer(BaseTransformer):
         # Two min() aggregations select the value without sorting each group.
         agg_exprs = []
         for col in NUMERIC_CLIF_COLUMNS:
-            candidate = (pl.col("clif_column") == col) & pl.col("converted_value").is_not_null()
+            candidate = (pl.col("clif_column") == col) & pl.col(
+                "converted_value"
+            ).is_not_null()
             best_priority = pl.col("_priority").filter(candidate).min()
             agg_exprs.append(
                 pl.col("converted_value")
@@ -177,11 +175,11 @@ class RespiratorySupportTransformer(BaseTransformer):
 
         source_path = self.config.input_path / li_config["source_table"]
         lf = (
-            pl.scan_csv(
-                source_path, infer_schema_length=10000, encoding="utf8-lossy"
-            )
+            pl.scan_csv(source_path, infer_schema_length=10000, encoding="utf8-lossy")
             .filter(pl.col("itemid").is_in(all_itemids))
-            .select("admissionid", "itemid", "valueid", "value", "measuredat", "updatedat")
+            .select(
+                "admissionid", "itemid", "valueid", "value", "measuredat", "updatedat"
+            )
         )
 
         # Split into mode entries and O2 device entries
@@ -212,15 +210,23 @@ class RespiratorySupportTransformer(BaseTransformer):
         )
         modes_lf = modes_lf.join(mode_device_map, on="itemid", how="left")
 
-        # One mode record per (admissionid, measuredat). Some timestamps have two or more
-        # conflicting records (two ventilators, or two modes charted at once), so pick
-        # deterministically (CHANGES.md fix 18): the earliest-listed item, then the most
-        # recent entry (updatedat), then the lowest valueid, i.e. the first option in the
-        # ventilator's mode list.
+        # One mode record per (admissionid, measuredat). Some timestamps have two or
+        # more conflicting records (two ventilators, or two modes charted at once), so
+        # pick deterministically (CHANGES.md fix 18): the earliest-listed item, then the
+        # most recent entry (updatedat), then the lowest valueid, i.e. the first option
+        # in the ventilator's mode list.
         modes_lf = pick_first(
             modes_lf.select(
-                "admissionid", "measuredat", "mode_name", "mode_category", "_mode_raw",
-                "_mode_itemid", "_device_name", "_priority", "updatedat", "valueid",
+                "admissionid",
+                "measuredat",
+                "mode_name",
+                "mode_category",
+                "_mode_raw",
+                "_mode_itemid",
+                "_device_name",
+                "_priority",
+                "updatedat",
+                "valueid",
             ),
             ["admissionid", "measuredat"],
             ["_priority", "updatedat", "valueid"],
@@ -255,20 +261,27 @@ class RespiratorySupportTransformer(BaseTransformer):
         ).with_columns(
             pl.col("_o2_device_category")
             .replace_strict(
-                precedence, list(range(len(precedence))),
-                default=len(precedence), return_dtype=pl.Int64,
+                precedence,
+                list(range(len(precedence))),
+                default=len(precedence),
+                return_dtype=pl.Int64,
             )
             .fill_null(len(precedence))
-            .alias("_o2_rank"),
+            .alias("_o2_rank")
         )
 
-        # One O2 device per (admissionid, measuredat). Some timestamps record two or more
-        # devices, so pick deterministically (CHANGES.md fix 19): the highest level of
-        # support, then the most recent entry (updatedat), then the lowest valueid.
+        # One O2 device per (admissionid, measuredat). Some timestamps record two or
+        # more devices, so pick deterministically (CHANGES.md fix 19): the highest level
+        # of support, then the most recent entry (updatedat), then the lowest valueid.
         o2_lf = pick_first(
             o2_lf.select(
-                "admissionid", "measuredat", "_o2_device_category", "_o2_device_name",
-                "_o2_rank", "updatedat", "valueid",
+                "admissionid",
+                "measuredat",
+                "_o2_device_category",
+                "_o2_device_name",
+                "_o2_rank",
+                "updatedat",
+                "valueid",
             ),
             ["admissionid", "measuredat"],
             ["_o2_rank", "updatedat", "valueid"],
@@ -277,9 +290,7 @@ class RespiratorySupportTransformer(BaseTransformer):
 
         return modes_lf, o2_lf
 
-    def _derive_device_category(
-        self, lf: pl.LazyFrame, raw: dict
-    ) -> pl.LazyFrame:
+    def _derive_device_category(self, lf: pl.LazyFrame, raw: dict) -> pl.LazyFrame:
         """Derive device_category from mode + O2 device rules."""
         niv_modes = raw.get("niv_modes", [])
         bipap_itemid = raw.get("bipap_vision_itemid", 12376)
@@ -324,9 +335,7 @@ class RespiratorySupportTransformer(BaseTransformer):
         source_path = self.config.input_path / pi_config["source_table"]
 
         df = (
-            pl.scan_csv(
-                source_path, infer_schema_length=10000, encoding="utf8-lossy"
-            )
+            pl.scan_csv(source_path, infer_schema_length=10000, encoding="utf8-lossy")
             .filter(pl.col("itemid") == trach_itemid)
             .select(
                 "admissionid",
@@ -340,12 +349,9 @@ class RespiratorySupportTransformer(BaseTransformer):
     def _join_tracheostomy(
         self, lf: pl.LazyFrame, trach_df: pl.DataFrame
     ) -> pl.LazyFrame:
-        """Join tracheostomy intervals: tracheostomy=1 if measuredat in [start, stop]."""
+        """Join trach intervals: tracheostomy=1 if measuredat in [start, stop]."""
         if trach_df.is_empty():
             return lf.with_columns(pl.lit(0).cast(pl.Int64).alias("tracheostomy"))
-
-        # Get set of admissions with tracheostomy for efficient filtering
-        trach_admissions = trach_df["admissionid"].unique().to_list()
 
         # Left join trach intervals (may duplicate rows for multi-interval admissions)
         lf = lf.join(trach_df.lazy(), on="admissionid", how="left")

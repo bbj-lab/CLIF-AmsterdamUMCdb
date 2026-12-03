@@ -25,9 +25,7 @@ class PositionTransformer(BaseTransformer):
 
         source_path = self.config.input_path / li_config["source_table"]
         lf = (
-            pl.scan_csv(
-                source_path, infer_schema_length=10000, encoding="utf8-lossy"
-            )
+            pl.scan_csv(source_path, infer_schema_length=10000, encoding="utf8-lossy")
             .filter(pl.col("itemid") == itemid)
             .select("admissionid", "value", "measuredat")
         )
@@ -50,9 +48,7 @@ class PositionTransformer(BaseTransformer):
         )
 
         # Join admission lookup for _epoch_yeargroup (needed for timestamp)
-        lf = lf.join(
-            self._admission_lookup(), on="admissionid", how="inner"
-        )
+        lf = lf.join(self._admission_lookup(), on="admissionid", how="inner")
 
         # Build final columns
         ts_config = self.config.timestamp

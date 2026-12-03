@@ -12,3 +12,22 @@ dependencies = [
     "pyarrow>=23.0.1",
     "pyyaml>=6.0",
 ]
+
+[tool.ruff]
+    extend-exclude = [ "*.md" ]
+    line-length    = 88
+
+    [tool.ruff.format]
+        docstring-code-format     = true
+        indent-style              = "space"
+        line-ending               = "lf"
+        quote-style               = "double"
+        skip-magic-trailing-comma = true
+
+    [tool.ruff.lint]
+        ignore = [ "E731" ]
+        select = [ "E", "F", "I" ]
+
+        [tool.ruff.lint.isort]
+            known-first-party       = [ "cocoa", "cotorra" ]
+            split-on-trailing-comma = false

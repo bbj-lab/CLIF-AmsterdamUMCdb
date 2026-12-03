@@ -1,9 +1,9 @@
 clif_table: "position"
 description: >
-  Patient positioning from AmsterdamUMCdb.
-  Source: listitems.csv itemid 9233 "Houding patiënt" (Dutch for "Patient position").
-  ~1,059,872 entries across admissions. Records patient body position over time,
-  mapped to CLIF categories: prone (face down) vs not_prone (all other positions).
+  Patient positioning from AmsterdamUMCdb. Source: listitems.csv itemid 9233 "Houding patiënt"
+  (Dutch for "Patient position"). ~1,059,872 entries across admissions. Records patient body
+  position over time, mapped to CLIF categories: prone (face down) vs not_prone (all other
+  positions).
 
 source:
   table: "admissions.csv"

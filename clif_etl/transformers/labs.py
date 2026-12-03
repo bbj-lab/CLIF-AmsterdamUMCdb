@@ -48,9 +48,7 @@ class LabsTransformer(BaseTransformer):
                 "conversion_factor": [
                     float(entry.get("conversion_factor", 1.0)) for entry in items
                 ],
-                "lab_name": [
-                    f"{entry['itemid']}: {entry['item']}" for entry in items
-                ],
+                "lab_name": [f"{entry['itemid']}: {entry['item']}" for entry in items],
             }
         ).lazy()
 
@@ -85,7 +83,7 @@ class LabsTransformer(BaseTransformer):
 
         # lab_value = string representation of converted numeric value
         lf = lf.with_columns(
-            pl.col("lab_value_numeric").cast(pl.Utf8).alias("lab_value"),
+            pl.col("lab_value_numeric").cast(pl.Utf8).alias("lab_value")
         )
 
         return lf.filter(pl.col("lab_value_numeric").is_not_null()).select(

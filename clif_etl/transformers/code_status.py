@@ -25,9 +25,7 @@ class CodeStatusTransformer(BaseTransformer):
 
         source_path = self.config.input_path / li_config["source_table"]
         lf = (
-            pl.scan_csv(
-                source_path, infer_schema_length=10000, encoding="utf8-lossy"
-            )
+            pl.scan_csv(source_path, infer_schema_length=10000, encoding="utf8-lossy")
             .filter(pl.col("itemid") == itemid)
             .select("admissionid", "value", "measuredat")
         )
@@ -51,9 +49,7 @@ class CodeStatusTransformer(BaseTransformer):
 
         # Join admission lookup for patientid + _epoch_yeargroup
         # code_status uses patient_id (not hospitalization_id)
-        lf = lf.join(
-            self._admission_lookup(), on="admissionid", how="inner"
-        )
+        lf = lf.join(self._admission_lookup(), on="admissionid", how="inner")
 
         # Build final columns
         ts_config = self.config.timestamp

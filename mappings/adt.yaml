@@ -9,21 +9,20 @@
 clif_table: "adt"
 clif_version: "2.1"
 description: >
-  Maps AmsterdamUMCdb admissions.csv to CLIF ADT table.
-  Creates ICU location records from admission location, plus
-  destination ward records for intra-hospital transfers.
-  ICU/MC records with in_dttm equal to out_dttm are dropped, as the CLIF
-  ETL guide requires (ADT, step 4a); see CHANGES.md, fix 23.
+  Maps AmsterdamUMCdb admissions.csv to CLIF ADT table. Creates ICU location records from admission
+  location, plus destination ward records for intra-hospital transfers. ICU/MC records with in_dttm
+  equal to out_dttm are dropped, as the CLIF ETL guide requires (ADT, step 4a); see CHANGES.md, fix
+  23.
 
 source:
   table: "admissions.csv"
 
 ids:
   hospitalization_id:
-    source_column: "admissionid"  # admissions.admissionid — unique ICU admission ID
+    source_column: "admissionid" # admissions.admissionid — unique ICU admission ID
     dtype: "str"
   patient_id:
-    source_column: "patientid"    # admissions.patientid — unique patient ID
+    source_column: "patientid" # admissions.patientid — unique patient ID
     dtype: "str"
 
 columns:
@@ -43,10 +42,10 @@ columns:
     source_column: "location"
     transform: "value_map"
     value_map:
-      "IC": "icu"           # IC = Intensive Care
-      "MC": "stepdown"      # MC = Medium Care (high dependency / stepdown unit)
-      "IC&MC": "icu"        # IC&MC = admitted to both, primary was ICU
-      "MC&IC": "stepdown"   # MC&IC = admitted to both, primary was Medium Care
+      "IC": "icu" # IC = Intensive Care
+      "MC": "stepdown" # MC = Medium Care (high dependency / stepdown unit)
+      "IC&MC": "icu" # IC&MC = admitted to both, primary was ICU
+      "MC&IC": "stepdown" # MC&IC = admitted to both, primary was Medium Care
     default: "other"
 
   hospital_type:
@@ -80,49 +79,49 @@ columns:
 # "VU afdeling" = VU hospital department (VU = Vrije Universiteit, part of Amsterdam UMC)
 destination_adt:
   # VU ICU departments (intra-hospital ICU-to-ICU transfer)
-  "8": "icu"         # ICVC = IC Vrouwenkliniek (Women's Clinic ICU)
-  "9": "icu"         # ICAR = IC Cardiology
-  "10": "icu"        # ICVI = IC Cardiac Surgery
-  "12": "icu"        # INEO = IC Neonatology
-  "13": "icu"        # ISNY = IC Nephrology
+  "8": "icu" # ICVC = IC Vrouwenkliniek (Women's Clinic ICU)
+  "9": "icu" # ICAR = IC Cardiology
+  "10": "icu" # ICVI = IC Cardiac Surgery
+  "12": "icu" # INEO = IC Neonatology
+  "13": "icu" # ISNY = IC Nephrology
 
   # VU step-down / surgical wards
-  "14": "stepdown"   # SCAR = Surgical Cardiology ward
-  "15": "stepdown"   # SCCH = Surgical Cardiothoracic ward (largest destination: ~6272 cases)
-  "16": "stepdown"   # MICV = Medical ICU overflow / stepdown ward
-  "17": "stepdown"   # SNCH = Surgical Neurosurgery ward
+  "14": "stepdown" # SCAR = Surgical Cardiology ward
+  "15": "stepdown" # SCCH = Surgical Cardiothoracic ward (largest destination: ~6272 cases)
+  "16": "stepdown" # MICV = Medical ICU overflow / stepdown ward
+  "17": "stepdown" # SNCH = Surgical Neurosurgery ward
 
   # VU general wards (V = Verpleegafdeling = nursing ward)
-  "18": "ward"       # VCAR = Cardiology ward
-  "19": "ward"       # VCCH = Cardiothoracic Surgery ward
-  "20": "ward"       # VEKV = Short-stay ward
-  "21": "ward"       # VGAS = Gastroenterology ward
-  "22": "ward"       # VGYN = Gynecology ward
-  "23": "ward"       # VHEM = Hematology ward
-  "25": "ward"       # VHON = Hematology/Oncology ward
-  "26": "ward"       # VINW = Internal Medicine ward
-  "27": "ward"       # VKCH = Pediatric Surgery ward
-  "29": "ward"       # VKNO = ENT (Ear, Nose, Throat) ward
-  "31": "ward"       # VLON = Pulmonology ward
-  "32": "ward"       # VNCH = Neurosurgery ward
-  "33": "ward"       # VNEU = Neurology ward
-  "35": "ward"       # VOBS = Obstetrics ward
-  "36": "ward"       # VONI = Oncology ward
-  "37": "ward"       # VOOG = Ophthalmology ward
-  "38": "ward"       # VORT = Orthopedics ward
-  "40": "ward"       # VTRA = Traumatology ward
-  "41": "ward"       # VVAT = Vascular Surgery ward
-  "42": "ward"       # VVER = Nursing ward (general)
-  "44": "ward"       # DUHP = (department unknown)
-  "45": "ward"       # VNCO = Neurosurgery/Oncology ward
-  "46": "ward"       # VIG1 = General ward 1
-  "47": "ward"       # VIG2 = General ward 2
-  "48": "ward"       # VTRF = Transfer ward
-  "49": "ward"       # VKKB_ = Pediatrics ward B
-  "50": "ward"       # VKKC = Pediatrics ward C
+  "18": "ward" # VCAR = Cardiology ward
+  "19": "ward" # VCCH = Cardiothoracic Surgery ward
+  "20": "ward" # VEKV = Short-stay ward
+  "21": "ward" # VGAS = Gastroenterology ward
+  "22": "ward" # VGYN = Gynecology ward
+  "23": "ward" # VHEM = Hematology ward
+  "25": "ward" # VHON = Hematology/Oncology ward
+  "26": "ward" # VINW = Internal Medicine ward
+  "27": "ward" # VKCH = Pediatric Surgery ward
+  "29": "ward" # VKNO = ENT (Ear, Nose, Throat) ward
+  "31": "ward" # VLON = Pulmonology ward
+  "32": "ward" # VNCH = Neurosurgery ward
+  "33": "ward" # VNEU = Neurology ward
+  "35": "ward" # VOBS = Obstetrics ward
+  "36": "ward" # VONI = Oncology ward
+  "37": "ward" # VOOG = Ophthalmology ward
+  "38": "ward" # VORT = Orthopedics ward
+  "40": "ward" # VTRA = Traumatology ward
+  "41": "ward" # VVAT = Vascular Surgery ward
+  "42": "ward" # VVER = Nursing ward (general)
+  "44": "ward" # DUHP = (department unknown)
+  "45": "ward" # VNCO = Neurosurgery/Oncology ward
+  "46": "ward" # VIG1 = General ward 1
+  "47": "ward" # VIG2 = General ward 2
+  "48": "ward" # VTRF = Transfer ward
+  "49": "ward" # VKKB_ = Pediatrics ward B
+  "50": "ward" # VKKC = Pediatrics ward C
 
   # Psychiatric
-  "51": "psych"      # VMPU = Medical Psychiatry Unit
+  "51": "psych" # VMPU = Medical Psychiatry Unit
 
 # Not mapped to ADT (patient left this hospital or deceased):
 #   "Overleden" = Deceased
@@ -136,40 +135,40 @@ destination_adt:
 
 # Human-readable names for destination codes (used for location_name in ward ADT records)
 destination_name_map:
-  "8": "VU afdeling ICVC"       # Women's Clinic ICU
-  "9": "VU afdeling ICAR"       # Cardiology ICU
-  "10": "VU afdeling ICVI"      # Cardiac Surgery ICU
-  "12": "VU afdeling INEO"      # Neonatology ICU
-  "13": "VU afdeling ISNY"      # Nephrology ICU
-  "14": "VU afdeling SCAR"      # Surgical Cardiology
-  "15": "VU afdeling SCCH"      # Surgical Cardiothoracic
-  "16": "VU afdeling MICV"      # Medical ICU stepdown
-  "17": "VU afdeling SNCH"      # Surgical Neurosurgery
-  "18": "VU afdeling VCAR"      # Cardiology ward
-  "19": "VU afdeling VCCH"      # Cardiothoracic Surgery ward
-  "20": "VU afdeling VEKV"      # Short-stay ward
-  "21": "VU afdeling VGAS"      # Gastroenterology ward
-  "22": "VU afdeling VGYN"      # Gynecology ward
-  "23": "VU afdeling VHEM"      # Hematology ward
-  "25": "VU afdeling VHON"      # Hematology/Oncology ward
-  "26": "VU afdeling VINW"      # Internal Medicine ward
-  "27": "VU afdeling VKCH"      # Pediatric Surgery ward
-  "29": "VU afdeling VKNO"      # ENT ward
-  "31": "VU afdeling VLON"      # Pulmonology ward
-  "32": "VU afdeling VNCH"      # Neurosurgery ward
-  "33": "VU afdeling VNEU"      # Neurology ward
-  "35": "VU afdeling VOBS"      # Obstetrics ward
-  "36": "VU afdeling VONI"      # Oncology ward
-  "37": "VU afdeling VOOG"      # Ophthalmology ward
-  "38": "VU afdeling VORT"      # Orthopedics ward
-  "40": "VU afdeling VTRA"      # Traumatology ward
-  "41": "VU afdeling VVAT"      # Vascular Surgery ward
-  "42": "VU afdeling VVER"      # General Nursing ward
-  "44": "VU afdeling DUHP"      # (unknown department)
-  "45": "VU afdeling VNCO"      # Neurosurgery/Oncology ward
-  "46": "VU afdeling VIG1"      # General ward 1
-  "47": "VU afdeling VIG2"      # General ward 2
-  "48": "VU afdeling VTRF"      # Transfer ward
-  "49": "VU afdeling VKKB_"     # Pediatrics ward B
-  "50": "VU afdeling VKKC"      # Pediatrics ward C
-  "51": "VU afdeling VMPU"      # Medical Psychiatry Unit
+  "8": "VU afdeling ICVC" # Women's Clinic ICU
+  "9": "VU afdeling ICAR" # Cardiology ICU
+  "10": "VU afdeling ICVI" # Cardiac Surgery ICU
+  "12": "VU afdeling INEO" # Neonatology ICU
+  "13": "VU afdeling ISNY" # Nephrology ICU
+  "14": "VU afdeling SCAR" # Surgical Cardiology
+  "15": "VU afdeling SCCH" # Surgical Cardiothoracic
+  "16": "VU afdeling MICV" # Medical ICU stepdown
+  "17": "VU afdeling SNCH" # Surgical Neurosurgery
+  "18": "VU afdeling VCAR" # Cardiology ward
+  "19": "VU afdeling VCCH" # Cardiothoracic Surgery ward
+  "20": "VU afdeling VEKV" # Short-stay ward
+  "21": "VU afdeling VGAS" # Gastroenterology ward
+  "22": "VU afdeling VGYN" # Gynecology ward
+  "23": "VU afdeling VHEM" # Hematology ward
+  "25": "VU afdeling VHON" # Hematology/Oncology ward
+  "26": "VU afdeling VINW" # Internal Medicine ward
+  "27": "VU afdeling VKCH" # Pediatric Surgery ward
+  "29": "VU afdeling VKNO" # ENT ward
+  "31": "VU afdeling VLON" # Pulmonology ward
+  "32": "VU afdeling VNCH" # Neurosurgery ward
+  "33": "VU afdeling VNEU" # Neurology ward
+  "35": "VU afdeling VOBS" # Obstetrics ward
+  "36": "VU afdeling VONI" # Oncology ward
+  "37": "VU afdeling VOOG" # Ophthalmology ward
+  "38": "VU afdeling VORT" # Orthopedics ward
+  "40": "VU afdeling VTRA" # Traumatology ward
+  "41": "VU afdeling VVAT" # Vascular Surgery ward
+  "42": "VU afdeling VVER" # General Nursing ward
+  "44": "VU afdeling DUHP" # (unknown department)
+  "45": "VU afdeling VNCO" # Neurosurgery/Oncology ward
+  "46": "VU afdeling VIG1" # General ward 1
+  "47": "VU afdeling VIG2" # General ward 2
+  "48": "VU afdeling VTRF" # Transfer ward
+  "49": "VU afdeling VKKB_" # Pediatrics ward B
+  "50": "VU afdeling VKKC" # Pediatrics ward C
+  "51": "VU afdeling VMPU" # Medical Psychiatry Unit

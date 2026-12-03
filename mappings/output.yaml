@@ -1,7 +1,6 @@
 clif_table: "output"
 description: >
-  Patient fluid output from AmsterdamUMCdb.
-  Currently maps urine output only (7 items, ~1.67M rows).
+  Patient fluid output from AmsterdamUMCdb. Currently maps urine output only (7 items, ~1.67M rows).
   All items are in ml from numericitems.csv.
 
 source:
@@ -11,10 +10,52 @@ numericitems:
   source_table: "numericitems.csv"
   timestamp_column: "measuredat"
   items:
-    - { itemid: 8794,  item: "UrineCAD",            output_name: "UrineCAD (indwelling catheter)",   output_category: "indwelling_urinary_catheter", output_group: "urine" }
-    - { itemid: 8796,  item: "UrineSupraPubis",     output_name: "UrineSupraPubis",                  output_category: "suprapubic_catheter",         output_group: "urine" }
-    - { itemid: 8798,  item: "UrineSpontaan",        output_name: "UrineSpontaan (spontaneous)",      output_category: "urethral",                    output_group: "urine" }
-    - { itemid: 8803,  item: "UrineUP",              output_name: "UrineUP",                          output_category: "urinary_other",               output_group: "urine" }
-    - { itemid: 8800,  item: "UrineIncontinentie",   output_name: "UrineIncontinentie",               output_category: "external_urinary_catheter",   output_group: "urine" }
-    - { itemid: 19922, item: "UrineSplint Re",       output_name: "UrineSplint Re (ureteral stent)",  output_category: "urinary_other",               output_group: "urine" }
-    - { itemid: 19921, item: "UrineSplint Li",       output_name: "UrineSplint Li (ureteral stent)",  output_category: "urinary_other",               output_group: "urine" }
+    - {
+        itemid: 8794,
+        item: "UrineCAD",
+        output_name: "UrineCAD (indwelling catheter)",
+        output_category: "indwelling_urinary_catheter",
+        output_group: "urine",
+      }
+    - {
+        itemid: 8796,
+        item: "UrineSupraPubis",
+        output_name: "UrineSupraPubis",
+        output_category: "suprapubic_catheter",
+        output_group: "urine",
+      }
+    - {
+        itemid: 8798,
+        item: "UrineSpontaan",
+        output_name: "UrineSpontaan (spontaneous)",
+        output_category: "urethral",
+        output_group: "urine",
+      }
+    - {
+        itemid: 8803,
+        item: "UrineUP",
+        output_name: "UrineUP",
+        output_category: "urinary_other",
+        output_group: "urine",
+      }
+    - {
+        itemid: 8800,
+        item: "UrineIncontinentie",
+        output_name: "UrineIncontinentie",
+        output_category: "external_urinary_catheter",
+        output_group: "urine",
+      }
+    - {
+        itemid: 19922,
+        item: "UrineSplint Re",
+        output_name: "UrineSplint Re (ureteral stent)",
+        output_category: "urinary_other",
+        output_group: "urine",
+      }
+    - {
+        itemid: 19921,
+        item: "UrineSplint Li",
+        output_name: "UrineSplint Li (ureteral stent)",
+        output_category: "urinary_other",
+        output_group: "urine",
+      }

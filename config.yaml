@@ -28,15 +28,15 @@ clif_tables:
 range_handling:
   age:
     strategy: "midpoint"
-    open_high_add: 5        # "80+" -> 85
+    open_high_add: 5 # "80+" -> 85
     open_low_subtract: 5
   weight:
     strategy: "midpoint"
-    open_high_add: 5        # "110+" -> 115
+    open_high_add: 5 # "110+" -> 115
     open_low_subtract: 5
   height:
     strategy: "midpoint"
-    open_high_add: 5        # "190+" -> 195
+    open_high_add: 5 # "190+" -> 195
     open_low_subtract: 5
 
 # Timestamps in AmsterdamUMCdb are per-patient relative ms from first admission.

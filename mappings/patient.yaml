@@ -5,19 +5,19 @@
 clif_table: "patient"
 clif_version: "2.1"
 description: >
-  Maps AmsterdamUMCdb admissions.csv to CLIF patient table.
-  One row per unique patient (admissioncount=1).
+  Maps AmsterdamUMCdb admissions.csv to CLIF patient table. One row per unique patient
+  (admissioncount=1).
 
 source:
   table: "admissions.csv"
 
 aggregation:
   group_by: "patientid"
-  strategy: "first_admission"  # filter admissioncount == 1
+  strategy: "first_admission" # filter admissioncount == 1
 
 ids:
   patient_id:
-    source_column: "patientid"  # admissions.patientid — unique patient ID
+    source_column: "patientid" # admissions.patientid — unique patient ID
     dtype: "str"
 
 columns:
@@ -26,9 +26,9 @@ columns:
     source_column: "gender"
     transform: "value_map"
     value_map:
-      "Man": "Male"       # Man = Male
-      "Vrouw": "Female"   # Vrouw = Female
-      "": "Unknown"       # empty = not recorded
+      "Man": "Male" # Man = Male
+      "Vrouw": "Female" # Vrouw = Female
+      "": "Unknown" # empty = not recorded
     default: "Unknown"
 
   race_category:

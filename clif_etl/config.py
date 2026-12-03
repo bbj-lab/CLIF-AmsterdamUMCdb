@@ -13,7 +13,12 @@ class RangeConfig:
 
 @dataclass
 class TimestampConfig:
-    epoch_map: dict[str, str] = field(default_factory=lambda: {"2003-2009": "2003-01-01T00:00:00", "2010-2016": "2010-01-01T00:00:00"})
+    epoch_map: dict[str, str] = field(
+        default_factory=lambda: {
+            "2003-2009": "2003-01-01T00:00:00",
+            "2010-2016": "2010-01-01T00:00:00",
+        }
+    )
     fallback_epoch: str = "2000-01-01T00:00:00"
     unit: str = "ms"
 
@@ -53,7 +58,10 @@ def load_config(config_path: Path) -> PipelineConfig:
 
     ts_raw = raw.get("timestamp", {})
     timestamp = TimestampConfig(
-        epoch_map=ts_raw.get("epoch_map", {"2003-2009": "2003-01-01T00:00:00", "2010-2016": "2010-01-01T00:00:00"}),
+        epoch_map=ts_raw.get(
+            "epoch_map",
+            {"2003-2009": "2003-01-01T00:00:00", "2010-2016": "2010-01-01T00:00:00"},
+        ),
         fallback_epoch=ts_raw.get("fallback_epoch", "2000-01-01T00:00:00"),
         unit=ts_raw.get("unit", "ms"),
     )

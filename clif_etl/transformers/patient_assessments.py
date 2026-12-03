@@ -31,51 +31,75 @@ class PatientAssessmentsTransformer(BaseTransformer):
         frames: list[pl.LazyFrame] = []
 
         # Step 1: GCS components + total
-        gcs_frames = self._transform_gcs(raw["gcs"], source_path, ts_config, adm_lookup, staff)
+        gcs_frames = self._transform_gcs(
+            raw["gcs"], source_path, ts_config, adm_lookup, staff
+        )
         frames.extend(gcs_frames)
 
         # Step 2: RASS
-        frames.append(self._transform_simple(
-            raw["rass"], source_path, ts_config, adm_lookup,
-        ))
+        frames.append(
+            self._transform_simple(raw["rass"], source_path, ts_config, adm_lookup)
+        )
 
         # Step 3: VAS Pain
-        frames.append(self._transform_simple(
-            raw["vas"], source_path, ts_config, adm_lookup,
-        ))
+        frames.append(
+            self._transform_simple(raw["vas"], source_path, ts_config, adm_lookup)
+        )
 
         # Step 4: CAM-ICU
-        frames.append(self._transform_cam(raw["cam_icu"], source_path, ts_config, adm_lookup))
+        frames.append(
+            self._transform_cam(raw["cam_icu"], source_path, ts_config, adm_lookup)
+        )
 
         # Step 5: BPS total
-        frames.append(self._transform_bps(raw["bps"], source_path, ts_config, adm_lookup, staff))
+        frames.append(
+            self._transform_bps(raw["bps"], source_path, ts_config, adm_lookup, staff)
+        )
 
         return pl.concat(frames)
 
     def _scan_listitems(self, source_path, item_ids: list[int]) -> pl.LazyFrame:
         return (
-            pl.scan_csv(str(source_path), infer_schema_length=10000, encoding="utf8-lossy")
+            pl.scan_csv(
+                str(source_path), infer_schema_length=10000, encoding="utf8-lossy"
+            )
             .filter(pl.col("itemid").is_in(item_ids))
-            .select("admissionid", "itemid", "valueid", "value", "measuredat", "registeredby", "updatedat")
+            .select(
+                "admissionid",
+                "itemid",
+                "valueid",
+                "value",
+                "measuredat",
+                "registeredby",
+                "updatedat",
+            )
         )
 
     @staticmethod
     def _staff_rank_expr(staff: list[str]) -> pl.Expr:
-        """Position of registeredby in the precedence list; anyone else ranks after it."""
+        """Position of registeredby in the precedence list; others rank after it."""
         return (
             pl.col("registeredby")
-            .replace_strict(staff, list(range(len(staff))), default=len(staff), return_dtype=pl.Int64)
+            .replace_strict(
+                staff,
+                list(range(len(staff))),
+                default=len(staff),
+                return_dtype=pl.Int64,
+            )
             .fill_null(len(staff))
         )
 
     @staticmethod
     def _pick_component(lf: pl.LazyFrame, key: list[str], score: str) -> pl.LazyFrame:
-        """One record per key for a total, as in AmsterdamUMCdb's gcs.sql (CHANGES.md fix 20):
-        the highest-ranked registeredby, then the most recent entry, then the highest score."""
-        return pick_first(lf, key, ["_staff_rank", "updatedat", score], [False, True, True])
+        """One record per key for a total, as in AmsterdamUMCdb's gcs.sql (CHANGES.md
+        fix 20): the highest-ranked registeredby, then the most recent entry, then the
+        highest score."""
+        return pick_first(
+            lf, key, ["_staff_rank", "updatedat", score], [False, True, True]
+        )
 
     def _transform_simple(
-        self, config: dict, source_path, ts_config, adm_lookup: pl.LazyFrame,
+        self, config: dict, source_path, ts_config, adm_lookup: pl.LazyFrame
     ) -> pl.LazyFrame:
         """RASS or VAS: single itemid with linear score formula."""
         itemid = config["itemid"]
@@ -99,7 +123,9 @@ class PatientAssessmentsTransformer(BaseTransformer):
             pl.lit(f"{itemid}: {item_name}").alias("assessment_name"),
             pl.lit(category).alias("assessment_category"),
             pl.lit(group).alias("assessment_group"),
-            (pl.col("valueid").cast(pl.Float64) * mult + offset).alias("numerical_value"),
+            (pl.col("valueid").cast(pl.Float64) * mult + offset).alias(
+                "numerical_value"
+            ),
             pl.lit(None, dtype=pl.Utf8).alias("categorical_value"),
             pl.col("value").alias("text_value"),
         )
@@ -107,7 +133,11 @@ class PatientAssessmentsTransformer(BaseTransformer):
         return lf.select(*ASSESSMENT_COLUMNS)
 
     def _transform_gcs(
-        self, gcs_config: dict, source_path, ts_config, adm_lookup: pl.LazyFrame,
+        self,
+        gcs_config: dict,
+        source_path,
+        ts_config,
+        adm_lookup: pl.LazyFrame,
         staff: list[str],
     ) -> list[pl.LazyFrame]:
         """GCS: 3 components (eye, motor, verbal) + derived total."""
@@ -148,7 +178,9 @@ class PatientAssessmentsTransformer(BaseTransformer):
             lf = lf.with_columns(
                 pl.col("admissionid").cast(pl.Utf8).alias("hospitalization_id"),
                 build_timestamp_expr("measuredat", ts_config).alias("recorded_dttm"),
-                (pl.col("itemid").cast(pl.Utf8) + pl.lit(": ") + pl.col("value")).alias("assessment_name"),
+                (pl.col("itemid").cast(pl.Utf8) + pl.lit(": ") + pl.col("value")).alias(
+                    "assessment_name"
+                ),
                 pl.lit(category).alias("assessment_category"),
                 pl.lit("Neurological").alias("assessment_group"),
                 clamped.alias("numerical_value"),
@@ -159,7 +191,10 @@ class PatientAssessmentsTransformer(BaseTransformer):
             component_lf = lf.select(*ASSESSMENT_COLUMNS)
             component_frames[category] = component_lf
             total_inputs[category] = lf.select(
-                "hospitalization_id", "recorded_dttm", "numerical_value", "updatedat",
+                "hospitalization_id",
+                "recorded_dttm",
+                "numerical_value",
+                "updatedat",
                 self._staff_rank_expr(staff).alias("_staff_rank"),
             )
 
@@ -169,18 +204,21 @@ class PatientAssessmentsTransformer(BaseTransformer):
         key = ["hospitalization_id", "recorded_dttm"]
 
         def best(category: str, alias: str) -> pl.LazyFrame:
-            return self._pick_component(total_inputs[category], key, "numerical_value").select(
-                *key, pl.col("numerical_value").alias(alias)
-            )
+            return self._pick_component(
+                total_inputs[category], key, "numerical_value"
+            ).select(*key, pl.col("numerical_value").alias(alias))
 
         eye_scores = best("gcs_eye", "_eye_score")
         motor_scores = best("gcs_motor", "_motor_score")
         verbal_scores = best("gcs_verbal", "_verbal_score")
 
         gcs_total = (
-            eye_scores
-            .join(motor_scores, on=["hospitalization_id", "recorded_dttm"], how="inner")
-            .join(verbal_scores, on=["hospitalization_id", "recorded_dttm"], how="inner")
+            eye_scores.join(
+                motor_scores, on=["hospitalization_id", "recorded_dttm"], how="inner"
+            )
+            .join(
+                verbal_scores, on=["hospitalization_id", "recorded_dttm"], how="inner"
+            )
             .with_columns(
                 (
                     pl.col("_eye_score")
@@ -204,7 +242,7 @@ class PatientAssessmentsTransformer(BaseTransformer):
         ]
 
     def _transform_cam(
-        self, config: dict, source_path, ts_config, adm_lookup: pl.LazyFrame,
+        self, config: dict, source_path, ts_config, adm_lookup: pl.LazyFrame
     ) -> pl.LazyFrame:
         """CAM-ICU: categorical Positive/Negative."""
         itemid = config["itemid"]
@@ -226,17 +264,25 @@ class PatientAssessmentsTransformer(BaseTransformer):
             pl.lit(f"{itemid}: {config['item']}").alias("assessment_name"),
             pl.lit(category).alias("assessment_category"),
             pl.lit(group).alias("assessment_group"),
-            pl.col("valueid").replace(num_keys, num_vals, default=None).cast(pl.Float64).alias("numerical_value"),
-            pl.col("valueid").cast(pl.Utf8).replace(
-                [str(k) for k in cat_keys], cat_vals, default=None
-            ).alias("categorical_value"),
+            pl.col("valueid")
+            .replace(num_keys, num_vals, default=None)
+            .cast(pl.Float64)
+            .alias("numerical_value"),
+            pl.col("valueid")
+            .cast(pl.Utf8)
+            .replace([str(k) for k in cat_keys], cat_vals, default=None)
+            .alias("categorical_value"),
             pl.col("value").alias("text_value"),
         )
 
         return lf.select(*ASSESSMENT_COLUMNS)
 
     def _transform_bps(
-        self, config: dict, source_path, ts_config, adm_lookup: pl.LazyFrame,
+        self,
+        config: dict,
+        source_path,
+        ts_config,
+        adm_lookup: pl.LazyFrame,
         staff: list[str],
     ) -> pl.LazyFrame:
         """BPS: 3 components joined at same timestamp, total = sum."""
@@ -254,22 +300,27 @@ class PatientAssessmentsTransformer(BaseTransformer):
         # per (admissionid, measuredat) chosen as for the GCS total
         key = ["admissionid", "measuredat"]
 
-        def component(itemid: int, alias: str, extra: tuple[str, ...] = ()) -> pl.LazyFrame:
+        def component(
+            itemid: int, alias: str, extra: tuple[str, ...] = ()
+        ) -> pl.LazyFrame:
             comp = lf.filter(pl.col("itemid") == itemid).select(
-                *key, *extra, pl.col("valueid").cast(pl.Float64).alias(alias),
-                "_staff_rank", "updatedat",
+                *key,
+                *extra,
+                pl.col("valueid").cast(pl.Float64).alias(alias),
+                "_staff_rank",
+                "updatedat",
             )
             return self._pick_component(comp, key, alias).select(*key, *extra, alias)
 
-        facial = component(items[0]["itemid"], "_facial_score", ("patientid", "_epoch_yeargroup"))
+        facial = component(
+            items[0]["itemid"], "_facial_score", ("patientid", "_epoch_yeargroup")
+        )
         body = component(items[1]["itemid"], "_body_score")
         vent = component(items[2]["itemid"], "_vent_score")
 
         # Join all 3 components
-        joined = (
-            facial
-            .join(body, on=["admissionid", "measuredat"], how="inner")
-            .join(vent, on=["admissionid", "measuredat"], how="inner")
+        joined = facial.join(body, on=["admissionid", "measuredat"], how="inner").join(
+            vent, on=["admissionid", "measuredat"], how="inner"
         )
 
         # Compute total
@@ -279,7 +330,9 @@ class PatientAssessmentsTransformer(BaseTransformer):
             pl.lit("BPS Total").alias("assessment_name"),
             pl.lit(category).alias("assessment_category"),
             pl.lit(group).alias("assessment_group"),
-            (pl.col("_facial_score") + pl.col("_body_score") + pl.col("_vent_score")).alias("numerical_value"),
+            (
+                pl.col("_facial_score") + pl.col("_body_score") + pl.col("_vent_score")
+            ).alias("numerical_value"),
             pl.lit(None, dtype=pl.Utf8).alias("categorical_value"),
             pl.lit(None, dtype=pl.Utf8).alias("text_value"),
         )

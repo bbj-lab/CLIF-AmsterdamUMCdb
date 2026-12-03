@@ -53,9 +53,7 @@ class CrrtTherapyTransformer(BaseTransformer):
         )
 
         # Step 4: Join admission lookup for hospitalization_id + _epoch_yeargroup
-        result = result.join(
-            self._admission_lookup(), on="admissionid", how="inner"
-        )
+        result = result.join(self._admission_lookup(), on="admissionid", how="inner")
 
         # Step 5: Build final CLIF columns
         ts_config = self.config.timestamp
@@ -91,9 +89,7 @@ class CrrtTherapyTransformer(BaseTransformer):
 
         source_path = self.config.input_path / ni_config["source_table"]
         lf = (
-            pl.scan_csv(
-                source_path, infer_schema_length=10000, encoding="utf8-lossy"
-            )
+            pl.scan_csv(source_path, infer_schema_length=10000, encoding="utf8-lossy")
             .filter(pl.col("itemid").is_in(item_ids))
             .select("admissionid", "itemid", ni_config["timestamp_column"], "value")
         )
@@ -119,7 +115,9 @@ class CrrtTherapyTransformer(BaseTransformer):
         for col in NUMERIC_CLIF_COLUMNS:
             if col == "dialysate_flow_rate":  # not in source data
                 continue
-            candidate = (pl.col("clif_column") == col) & pl.col("converted_value").is_not_null()
+            candidate = (pl.col("clif_column") == col) & pl.col(
+                "converted_value"
+            ).is_not_null()
             best_priority = pl.col("_priority").filter(candidate).min()
             agg_exprs.append(
                 pl.col("converted_value")
@@ -144,21 +142,17 @@ class CrrtTherapyTransformer(BaseTransformer):
         source_path = self.config.input_path / ni_config["source_table"]
         # Build a lookup: for each (admissionid, measuredat), was any MFT item present?
         mft_flag = (
-            pl.scan_csv(
-                source_path, infer_schema_length=10000, encoding="utf8-lossy"
-            )
+            pl.scan_csv(source_path, infer_schema_length=10000, encoding="utf8-lossy")
             .filter(pl.col("itemid").is_in(item_ids))
             .select("admissionid", "measuredat", "itemid")
-            .with_columns(
-                pl.col("itemid").is_in(mft_itemids).alias("_is_mft")
-            )
+            .with_columns(pl.col("itemid").is_in(mft_itemids).alias("_is_mft"))
             .group_by("admissionid", "measuredat")
             .agg(pl.col("_is_mft").any().alias("_has_mft"))
         )
 
         wide_lf = wide_lf.join(mft_flag, on=["admissionid", "measuredat"], how="left")
         wide_lf = wide_lf.with_columns(
-            pl.when(pl.col("_has_mft") == True)
+            pl.when(pl.col("_has_mft"))
             .then(pl.lit(mft_name))
             .otherwise(pl.lit(None))
             .alias("dialysis_machine_name")

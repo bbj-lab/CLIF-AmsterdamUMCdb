@@ -38,7 +38,12 @@ def generate_summary(df: pl.DataFrame) -> pl.DataFrame:
             continue
         # Collect all related grouping columns
         group_cols = []
-        for candidate in [f"{prefix}_category", f"{prefix}_name", "reference_unit", "meas_site_name"]:
+        for candidate in [
+            f"{prefix}_category",
+            f"{prefix}_name",
+            "reference_unit",
+            "meas_site_name",
+        ]:
             if candidate in df.columns:
                 group_cols.append(candidate)
         if group_cols:
@@ -53,14 +58,31 @@ def generate_summary(df: pl.DataFrame) -> pl.DataFrame:
             n_unique = df[col].n_unique()
             rows.append(_row(col, "unique", count=n_unique))
 
-        elif dtype in (pl.Datetime, pl.Datetime("us"), pl.Datetime("ns"), pl.Datetime("ms")):
+        elif dtype in (
+            pl.Datetime,
+            pl.Datetime("us"),
+            pl.Datetime("ns"),
+            pl.Datetime("ms"),
+        ):
             # Datetime → min/max
             rows.append(
-                _row(col, "range", min_val=str(df[col].min()), max_val=str(df[col].max()))
+                _row(
+                    col, "range", min_val=str(df[col].min()), max_val=str(df[col].max())
+                )
             )
 
-        elif dtype in (pl.Float64, pl.Float32, pl.Int64, pl.Int32, pl.Int16, pl.Int8,
-                        pl.UInt64, pl.UInt32, pl.UInt16, pl.UInt8):
+        elif dtype in (
+            pl.Float64,
+            pl.Float32,
+            pl.Int64,
+            pl.Int32,
+            pl.Int16,
+            pl.Int8,
+            pl.UInt64,
+            pl.UInt32,
+            pl.UInt16,
+            pl.UInt8,
+        ):
             if col in paired:
                 # Grouped numeric stats by all related columns
                 group_cols = paired[col]
@@ -81,7 +103,8 @@ def generate_summary(df: pl.DataFrame) -> pl.DataFrame:
                     label = f"{col} ({group_label})"
                     rows.append(
                         _row(
-                            label, "",
+                            label,
+                            "",
                             count=r["_count"],
                             min_val=_fmt(r["_min"]),
                             max_val=_fmt(r["_max"]),
@@ -95,7 +118,8 @@ def generate_summary(df: pl.DataFrame) -> pl.DataFrame:
                 s = df[col]
                 rows.append(
                     _row(
-                        col, "",
+                        col,
+                        "",
                         count=s.count(),
                         min_val=_fmt(s.min()),
                         max_val=_fmt(s.max()),
@@ -113,7 +137,11 @@ def generate_summary(df: pl.DataFrame) -> pl.DataFrame:
             for r in vc.iter_rows():
                 val, cnt = r[0], r[1]
                 pct = round(cnt / total * 100, 2) if total else 0
-                rows.append(_row(col, str(val) if val is not None else "null", count=cnt, pct=pct))
+                rows.append(
+                    _row(
+                        col, str(val) if val is not None else "null", count=cnt, pct=pct
+                    )
+                )
 
     return pl.DataFrame(
         rows,

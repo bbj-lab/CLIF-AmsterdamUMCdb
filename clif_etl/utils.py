@@ -95,7 +95,11 @@ def build_timestamp_expr(
     for yeargroup, epoch_str in config.epoch_map.items():
         epoch = datetime.fromisoformat(epoch_str)
         branch = pl.when(pl.col(yeargroup_col) == yeargroup).then(pl.lit(epoch) + ms)
-        expr = branch if expr is None else expr.when(pl.col(yeargroup_col) == yeargroup).then(pl.lit(epoch) + ms)
+        expr = (
+            branch
+            if expr is None
+            else expr.when(pl.col(yeargroup_col) == yeargroup).then(pl.lit(epoch) + ms)
+        )
 
     if expr is None:
         return pl.lit(fallback) + ms

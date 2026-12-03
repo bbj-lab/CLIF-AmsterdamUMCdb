@@ -11,10 +11,7 @@ def main():
         description="AmsterdamUMCdb to CLIF v2.1 ELT Pipeline"
     )
     parser.add_argument(
-        "--config",
-        type=Path,
-        default="config.yaml",
-        help="Path to config YAML file",
+        "--config", type=Path, default="config.yaml", help="Path to config YAML file"
     )
     parser.add_argument(
         "--tables",

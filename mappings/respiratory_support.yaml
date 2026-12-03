@@ -1,10 +1,9 @@
 clif_table: "respiratory_support"
 clif_version: "2.1"
 description: >
-  Maps AmsterdamUMCdb numericitems.csv, listitems.csv, and processitems.csv
-  to CLIF respiratory_support wide table. Pivots long-format ventilator
-  parameters into one row per (admissionid, measuredat).
-  See respiratory_support_mapping.md for full analysis.
+  Maps AmsterdamUMCdb numericitems.csv, listitems.csv, and processitems.csv to CLIF
+  respiratory_support wide table. Pivots long-format ventilator parameters into one row per
+  (admissionid, measuredat). See respiratory_support_mapping.md for full analysis.
 
 source:
   table: "admissions.csv"
@@ -278,23 +277,23 @@ bipap_vision_itemid: 12376
 
 # ── O2 device category mapping (itemid 8189 valueid → device_category) ───
 o2_device_category_map:
-  1: "Nasal Cannula"       # Diep Nasaal
-  2: "Nasal Cannula"       # Nasaal
-  3: "Face Mask"           # Kapje
-  4: "Trach Collar"        # Kunstneus
-  7: "Nasal Cannula"       # O2-bril
-  8: "Face Mask"           # Kinnebak
-  9: "Other"               # Nebulizer
-  10: "Other"              # Waterset
-  11: "Trach Collar"       # Trach.stoma
-  12: "Room Air"           # B.Lucht
-  13: "Other"              # Ambu
-  14: "Other"              # Guedel
-  15: "IMV"                # DL-tube
-  16: "CPAP"               # CPAP
-  17: "Face Mask"          # Non-Rebreathing masker
-  18: "Trach Collar"       # Spreekcanule
-  19: "Trach Collar"       # Spreekklepje
+  1: "Nasal Cannula" # Diep Nasaal
+  2: "Nasal Cannula" # Nasaal
+  3: "Face Mask" # Kapje
+  4: "Trach Collar" # Kunstneus
+  7: "Nasal Cannula" # O2-bril
+  8: "Face Mask" # Kinnebak
+  9: "Other" # Nebulizer
+  10: "Other" # Waterset
+  11: "Trach Collar" # Trach.stoma
+  12: "Room Air" # B.Lucht
+  13: "Other" # Ambu
+  14: "Other" # Guedel
+  15: "IMV" # DL-tube
+  16: "CPAP" # CPAP
+  17: "Face Mask" # Non-Rebreathing masker
+  18: "Trach Collar" # Spreekcanule
+  19: "Trach Collar" # Spreekklepje
 
 # ── O2 device precedence ──────────────────────────────────────────────────
 # Each timestamp keeps one O2 device record. When several devices are recorded at the

@@ -1,10 +1,10 @@
 clif_table: "ecmo_mcs"
 description: >
-  ECMO (Extracorporeal Membrane Oxygenation) and MCS (Mechanical Circulatory Support)
-  device parameters from AmsterdamUMCdb.
-  ECMO: 2 admissions with VA ECMO — 4 core numeric parameters mapped.
-  IABP: 466 admissions — presence intervals from processitems (no numerics map to CLIF columns).
-  Not available in Amsterdam: Impella, LVAD, CentriMag, TandemHeart, HeartWare, HMII/HMIII.
+  ECMO (Extracorporeal Membrane Oxygenation) and MCS (Mechanical Circulatory Support) device
+  parameters from AmsterdamUMCdb. ECMO: 2 admissions with VA ECMO — 4 core numeric parameters
+  mapped. IABP: 466 admissions — presence intervals from processitems (no numerics map to CLIF
+  columns). Not available in Amsterdam: Impella, LVAD, CentriMag, TandemHeart, HeartWare,
+  HMII/HMIII.
 
 source:
   table: "admissions.csv"
@@ -21,10 +21,15 @@ numericitems:
   # ORDER MATTERS: if several items fill one column at a timestamp, the item listed first
   # wins; duplicate rows of one item resolve to the lowest value (CHANGES.md fix 21).
   items:
-    - { itemid: 20648, item: "ECMO - Bloedflow",            clif_column: "flow",        conversion_factor: 1.0 }   # L/min
-    - { itemid: 20649, item: "ECMO - Pomp rotaties (RPM)",  clif_column: "device_rate", conversion_factor: 1.0 }   # RPM
-    - { itemid: 20657, item: "ECMO - Gasflow",              clif_column: "sweep",       conversion_factor: 1.0 }   # L/min
-    - { itemid: 20656, item: "ECMO - FiO2",                 clif_column: "fdO2",        conversion_factor: 0.01 }  # % → fraction
+    - { itemid: 20648, item: "ECMO - Bloedflow", clif_column: "flow", conversion_factor: 1.0 } # L/min
+    - {
+        itemid: 20649,
+        item: "ECMO - Pomp rotaties (RPM)",
+        clif_column: "device_rate",
+        conversion_factor: 1.0,
+      } # RPM
+    - { itemid: 20657, item: "ECMO - Gasflow", clif_column: "sweep", conversion_factor: 1.0 } # L/min
+    - { itemid: 20656, item: "ECMO - FiO2", clif_column: "fdO2", conversion_factor: 0.01 } # % → fraction
 
 # ── ECMO type (listitems) ──
 listitems:
@@ -32,7 +37,7 @@ listitems:
   ecmo_type_itemid: 20662
   type_map:
     "VA ECMO": "VA_ECMO"
-    "VV ECMO": "VV_ECMO"   # not in data but future-proof
+    "VV ECMO": "VV_ECMO" # not in data but future-proof
 
 # ── IABP intervals (processitems) ──
 processitems:

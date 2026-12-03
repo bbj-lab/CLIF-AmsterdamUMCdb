@@ -1,13 +1,13 @@
 clif_table: "patient_procedures"
 clif_version: "2.1"
 description: >
-  Maps AmsterdamUMCdb procedureorderitems.csv to the CLIF patient_procedures table.
-  Uses the AMSTEL mapping of procedure order items to OMOP concepts
-  (ref/AMSTEL/data/mappings/procedureorderitems_item.usagi.csv), which has 478 rows
-  for the 428 source items. Only the 391 rows with a Procedure-domain concept are
-  used: 384 items mapped to 206 concepts. Orders for the other 44 items are dropped.
-  procedure_code is the code of each concept in its own vocabulary (SNOMED CT for
-  203 of the 206 concepts), from mappings/patient_procedures_codes.csv.
+  Maps AmsterdamUMCdb procedureorderitems.csv to the CLIF patient_procedures table. Uses the AMSTEL
+  mapping of procedure order items to OMOP concepts
+  (ref/AMSTEL/data/mappings/procedureorderitems_item.usagi.csv), which has 478 rows for the 428
+  source items. Only the 391 rows with a Procedure-domain concept are used: 384 items mapped to 206
+  concepts. Orders for the other 44 items are dropped. procedure_code is the code of each concept in
+  its own vocabulary (SNOMED CT for 203 of the 206 concepts), from
+  mappings/patient_procedures_codes.csv.
 
 source:
   table: "procedureorderitems.csv"

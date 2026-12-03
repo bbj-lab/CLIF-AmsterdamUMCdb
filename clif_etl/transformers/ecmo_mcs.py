@@ -35,9 +35,7 @@ class EcmoMcsTransformer(BaseTransformer):
         ecmo_type = self._build_ecmo_type(raw["listitems"])
 
         # Step 3: Join ECMO wide + type on (admissionid, measuredat)
-        ecmo = ecmo_wide.join(
-            ecmo_type, on=["admissionid", "measuredat"], how="left"
-        )
+        ecmo = ecmo_wide.join(ecmo_type, on=["admissionid", "measuredat"], how="left")
 
         # Fill device_category for ECMO rows without a type entry
         ecmo = ecmo.with_columns(
@@ -55,7 +53,12 @@ class EcmoMcsTransformer(BaseTransformer):
                 iabp = iabp.with_columns(pl.lit(None).cast(pl.Float64).alias(col))
 
         # Align columns before concat
-        shared_cols = ["admissionid", "measuredat", "device_name", "device_category"] + NUMERIC_CLIF_COLUMNS
+        shared_cols = [
+            "admissionid",
+            "measuredat",
+            "device_name",
+            "device_category",
+        ] + NUMERIC_CLIF_COLUMNS
         ecmo_aligned = ecmo.select(shared_cols)
         iabp_aligned = iabp.select(shared_cols)
 
@@ -71,9 +74,7 @@ class EcmoMcsTransformer(BaseTransformer):
         )
 
         # Step 7: Join admission lookup for hospitalization_id + _epoch_yeargroup
-        result = result.join(
-            self._admission_lookup(), on="admissionid", how="inner"
-        )
+        result = result.join(self._admission_lookup(), on="admissionid", how="inner")
 
         # Step 8: Build final CLIF columns
         ts_config = self.config.timestamp
@@ -104,9 +105,7 @@ class EcmoMcsTransformer(BaseTransformer):
 
         source_path = self.config.input_path / ni_config["source_table"]
         lf = (
-            pl.scan_csv(
-                source_path, infer_schema_length=10000, encoding="utf8-lossy"
-            )
+            pl.scan_csv(source_path, infer_schema_length=10000, encoding="utf8-lossy")
             .filter(pl.col("itemid").is_in(item_ids))
             .select("admissionid", "itemid", ni_config["timestamp_column"], "value")
         )
@@ -122,12 +121,14 @@ class EcmoMcsTransformer(BaseTransformer):
             )
         )
 
-        # One value per CLIF column, chosen as in respiratory_support (CHANGES.md fixes 3
-        # and 21): skip nulls, prefer the earliest-listed item, and break ties between
-        # duplicate rows of the same item by taking the lowest value.
+        # One value per CLIF column, chosen as in respiratory_support (CHANGES.md
+        # fixes 3 and 21): skip nulls, prefer the earliest-listed item, and break ties
+        # between duplicate rows of the same item by taking the lowest value.
         agg_exprs = []
         for col in NUMERIC_CLIF_COLUMNS:
-            candidate = (pl.col("clif_column") == col) & pl.col("converted_value").is_not_null()
+            candidate = (pl.col("clif_column") == col) & pl.col(
+                "converted_value"
+            ).is_not_null()
             best_priority = pl.col("_priority").filter(candidate).min()
             agg_exprs.append(
                 pl.col("converted_value")
@@ -145,9 +146,7 @@ class EcmoMcsTransformer(BaseTransformer):
 
         source_path = self.config.input_path / li_config["source_table"]
         lf = (
-            pl.scan_csv(
-                source_path, infer_schema_length=10000, encoding="utf8-lossy"
-            )
+            pl.scan_csv(source_path, infer_schema_length=10000, encoding="utf8-lossy")
             .filter(pl.col("itemid") == type_itemid)
             .select("admissionid", "measuredat", "value")
         )
@@ -162,8 +161,9 @@ class EcmoMcsTransformer(BaseTransformer):
             pl.col("value").str.strip_chars().alias("device_name"),
         )
 
-        # One type per (admissionid, measuredat). Repeated records all agree in the data,
-        # but pick by name anyway so the result never depends on row order (fix 21).
+        # One type per (admissionid, measuredat). Repeated records all agree in the
+        # data, but pick by name anyway so the result never depends on row order
+        # (fix 21).
         return pick_first(
             lf.select("admissionid", "measuredat", "device_category", "device_name"),
             ["admissionid", "measuredat"],
@@ -177,27 +177,25 @@ class EcmoMcsTransformer(BaseTransformer):
         source_path = self.config.input_path / pi_config["source_table"]
 
         lf = (
-            pl.scan_csv(
-                source_path, infer_schema_length=10000, encoding="utf8-lossy"
-            )
+            pl.scan_csv(source_path, infer_schema_length=10000, encoding="utf8-lossy")
             .filter(pl.col("itemid").is_in(iabp_itemids))
             .select(
                 "admissionid",
                 pl.col("start").alias("measuredat"),
                 pl.col("item").alias("device_name"),
                 pl.col("itemid")
-                .replace_strict(iabp_itemids, list(range(len(iabp_itemids))), return_dtype=pl.Int64)
+                .replace_strict(
+                    iabp_itemids, list(range(len(iabp_itemids))), return_dtype=pl.Int64
+                )
                 .alias("_priority"),
             )
-            .with_columns(
-                pl.lit("IABP").alias("device_category"),
-            )
+            .with_columns(pl.lit("IABP").alias("device_category"))
         )
 
         # One row per (admissionid, start). Both IABP items can start at the same time,
         # so the item listed first in iabp_itemids wins (CHANGES.md fix 21).
-        lf = pick_first(
-            lf, ["admissionid", "measuredat"], ["_priority"], [False]
-        ).drop("_priority")
+        lf = pick_first(lf, ["admissionid", "measuredat"], ["_priority"], [False]).drop(
+            "_priority"
+        )
 
         return lf

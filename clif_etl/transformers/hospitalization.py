@@ -24,7 +24,7 @@ class HospitalizationTransformer(BaseTransformer):
         # Age from range
         age_config = self.config.range_handling["age"]
         lf = lf.with_columns(
-            build_range_expr("agegroup", age_config).alias("age_at_admission"),
+            build_range_expr("agegroup", age_config).alias("age_at_admission")
         )
 
         # Discharge category + discharge_name
@@ -35,7 +35,7 @@ class HospitalizationTransformer(BaseTransformer):
         discharge_name_default = discharge_spec.name_default or ""
 
         lf = lf.with_columns(
-            pl.col("destination").cast(pl.Utf8).fill_null("").alias("_dest_str"),
+            pl.col("destination").cast(pl.Utf8).fill_null("").alias("_dest_str")
         )
         lf = lf.with_columns(
             pl.col("_dest_str")
@@ -74,7 +74,7 @@ class HospitalizationTransformer(BaseTransformer):
                 pl.when(pl.col("_urgency") == 1)
                 .then(pl.lit("Unplanned | ") + pl.col("_origin"))
                 .otherwise(pl.lit("Planned | ") + pl.col("_origin"))
-            ).alias("admission_type_name"),
+            ).alias("admission_type_name")
         )
 
         expr = (
