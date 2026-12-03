@@ -2,7 +2,7 @@ import polars as pl
 import yaml
 
 from clif_etl.transformers.base import BaseTransformer
-from clif_etl.utils import build_timestamp_expr
+from clif_etl.utils import build_timestamp_expr, pick_first
 
 NUMERIC_CLIF_COLUMNS = [
     "fio2_set",
@@ -162,11 +162,13 @@ class RespiratorySupportTransformer(BaseTransformer):
         mode_itemids = [e["itemid"] for e in mode_items]
         all_itemids = mode_itemids + [o2_itemid]
 
-        # Build mode itemid → device_name mapping
+        # Build mode itemid → device_name mapping. _priority is the item's position in
+        # the YAML list, used when several mode records share a timestamp (see below).
         mode_device_map = pl.DataFrame(
             {
                 "itemid": [e["itemid"] for e in mode_items],
                 "_device_name": [e["device_name"] for e in mode_items],
+                "_priority": list(range(len(mode_items))),
             }
         ).lazy()
 
@@ -179,7 +181,7 @@ class RespiratorySupportTransformer(BaseTransformer):
                 source_path, infer_schema_length=10000, encoding="utf8-lossy"
             )
             .filter(pl.col("itemid").is_in(all_itemids))
-            .select("admissionid", "itemid", "valueid", "value", "measuredat")
+            .select("admissionid", "itemid", "valueid", "value", "measuredat", "updatedat")
         )
 
         # Split into mode entries and O2 device entries
@@ -210,6 +212,21 @@ class RespiratorySupportTransformer(BaseTransformer):
         )
         modes_lf = modes_lf.join(mode_device_map, on="itemid", how="left")
 
+        # One mode record per (admissionid, measuredat). Some timestamps have two or more
+        # conflicting records (two ventilators, or two modes charted at once), so pick
+        # deterministically (CHANGES.md fix 18): the earliest-listed item, then the most
+        # recent entry (updatedat), then the lowest valueid, i.e. the first option in the
+        # ventilator's mode list.
+        modes_lf = pick_first(
+            modes_lf.select(
+                "admissionid", "measuredat", "mode_name", "mode_category", "_mode_raw",
+                "_mode_itemid", "_device_name", "_priority", "updatedat", "valueid",
+            ),
+            ["admissionid", "measuredat"],
+            ["_priority", "updatedat", "valueid"],
+            [False, True, False],
+        )
+
         # Keep only needed columns for join
         modes_lf = modes_lf.select(
             "admissionid",
@@ -222,16 +239,12 @@ class RespiratorySupportTransformer(BaseTransformer):
             pl.col("_device_name").alias("vent_brand_name"),
         )
 
-        # Deduplicate: if multiple mode entries at same (admissionid, measuredat),
-        # keep the first (shouldn't normally happen)
-        modes_lf = modes_lf.unique(
-            subset=["admissionid", "measuredat"], keep="first"
-        )
-
-        # Process O2 devices: map valueid → device_category
+        # Process O2 devices: map valueid → device_category, then rank the category by
+        # level of support (o2_device_precedence; unmapped categories rank last)
         o2_cat_map = raw["o2_device_category_map"]
         o2_keys = [str(k) for k in o2_cat_map.keys()]
         o2_vals = [o2_cat_map[k] for k in o2_cat_map.keys()]
+        precedence = raw["o2_device_precedence"]
 
         o2_lf = o2_lf.with_columns(
             pl.col("valueid")
@@ -239,15 +252,28 @@ class RespiratorySupportTransformer(BaseTransformer):
             .replace(o2_keys, o2_vals, default=None)
             .alias("_o2_device_category"),
             pl.col("value").alias("_o2_device_name"),
+        ).with_columns(
+            pl.col("_o2_device_category")
+            .replace_strict(
+                precedence, list(range(len(precedence))),
+                default=len(precedence), return_dtype=pl.Int64,
+            )
+            .fill_null(len(precedence))
+            .alias("_o2_rank"),
         )
 
-        o2_lf = o2_lf.select(
-            "admissionid", "measuredat", "_o2_device_category", "_o2_device_name"
-        )
-
-        o2_lf = o2_lf.unique(
-            subset=["admissionid", "measuredat"], keep="first"
-        )
+        # One O2 device per (admissionid, measuredat). Some timestamps record two or more
+        # devices, so pick deterministically (CHANGES.md fix 19): the highest level of
+        # support, then the most recent entry (updatedat), then the lowest valueid.
+        o2_lf = pick_first(
+            o2_lf.select(
+                "admissionid", "measuredat", "_o2_device_category", "_o2_device_name",
+                "_o2_rank", "updatedat", "valueid",
+            ),
+            ["admissionid", "measuredat"],
+            ["_o2_rank", "updatedat", "valueid"],
+            [False, True, False],
+        ).select("admissionid", "measuredat", "_o2_device_category", "_o2_device_name")
 
         return modes_lf, o2_lf
 

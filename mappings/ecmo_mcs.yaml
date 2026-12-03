@@ -18,6 +18,8 @@ source:
 numericitems:
   source_table: "numericitems.csv"
   timestamp_column: "measuredat"
+  # ORDER MATTERS: if several items fill one column at a timestamp, the item listed first
+  # wins; duplicate rows of one item resolve to the lowest value (CHANGES.md fix 21).
   items:
     - { itemid: 20648, item: "ECMO - Bloedflow",            clif_column: "flow",        conversion_factor: 1.0 }   # L/min
     - { itemid: 20649, item: "ECMO - Pomp rotaties (RPM)",  clif_column: "device_rate", conversion_factor: 1.0 }   # RPM
@@ -35,6 +37,8 @@ listitems:
 # ── IABP intervals (processitems) ──
 processitems:
   source_table: "processitems.csv"
+  # ORDER MATTERS: when both items start at the same time, the first-listed item
+  # (10430 "IABP") wins over 9164 "IABP femoralis" (CHANGES.md fix 21).
   iabp_itemids: [10430, 9164]
   # IABP numerics (8649 Systole, 8655 Augmentatie, 12440-12443 BP/HF)
   # are patient vitals while on IABP, not device settings — not mapped.

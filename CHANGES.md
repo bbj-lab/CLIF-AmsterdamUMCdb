@@ -1,6 +1,6 @@
 # Changes
 
-This file records the changes made on 2026-12-01 before the first full local run of the AmsterdamUMCdb - version Rembrandt → CLIF 2.1 pipeline, the [CLIF 2.1 schema fixes of 2026-12-02](#2026-12-02-clif-21-schema-fixes), and the [procedure code fixes of 2026-12-03](#2026-12-03-procedure-codes). Each entry gives what changed, why, and the effect on the outputs. Evidence figures were measured on the full AmsterdamUMCdb - version Rembrandt dataset unless stated otherwise.
+This file records the changes made on 2026-12-01 before the first full local run of the AmsterdamUMCdb - version Rembrandt → CLIF 2.1 pipeline, the [CLIF 2.1 schema fixes of 2026-12-02](#2026-12-02-clif-21-schema-fixes), the [procedure code fixes of 2026-12-03](#2026-12-03-procedure-codes), and the [deterministic tie-breaks of 2026-12-03](#2026-12-03-deterministic-tie-breaks). Each entry gives what changed, why, and the effect on the outputs. Evidence figures were measured on the full AmsterdamUMCdb - version Rembrandt dataset unless stated otherwise.
 
 ## Summary
 
@@ -296,6 +296,113 @@ Coverage, measured against the full `procedureorderitems.csv`:
 - The 44 dropped items (64,604 orders) map to Measurement, Observation, Device or Provider concepts, or are unmapped.
 - 7 items map to two concepts each, so their orders produce two rows.
 
+## 2026-12-03: deterministic tie-breaks
+
+**Trigger:** the full pipeline was run twice on 2026-12-03, at 10:25 and at 10:51, with the same code (commit `7ade011`) and the same data. 14 tables came out with identical content, but two did not:
+
+- `respiratory_support`: 76 timestamps changed ventilator (`Servo-i/U` against `Servo-i/U (2nd)`), and 3 of them also changed mode.
+- `patient_assessments`: 495 GCS totals changed, by 1 to 9 points.
+
+Where several source records shared a timestamp, the transformers kept one with `unique(..., keep="first")` or `.first()`. These keep whichever row Polars sees first, and the streaming engine does not fix row order. [Fix 3](#3-deterministic-choice-when-several-items-fill-one-column) had made the numeric ventilator pivot deterministic, but not these record picks. `ecmo_mcs` used the same pattern, although its output happened not to change.
+
+Each pick now follows an explicit order:
+
+| # | Change | Files | Keys with conflicting records |
+|---:|---|---|---:|
+| 18 | Ventilator mode: the first-listed item, then the most recent entry, then the lowest `valueid` | `respiratory_support.py`, `respiratory_support.yaml` | 505 timestamps |
+| 19 | O2 device: the highest level of support, then the most recent entry, then the lowest `valueid` | `respiratory_support.py`, `respiratory_support.yaml` | 5,017 timestamps |
+| 20 | GCS and BPS totals: one record per component, chosen as in AmsterdamUMCdb's `gcs.sql` | `patient_assessments.py`, `patient_assessments.yaml` | 3,860 GCS and 12 BPS totals |
+| 21 | `ecmo_mcs`: numeric values as in fix 3, IABP by item order, ECMO type by name | `ecmo_mcs.py`, `ecmo_mcs.yaml` | 7 values, 23 IABP starts |
+| 22 | New helper `pick_first()`; documentation | `utils.py`, `README.md`, `GUIDE_FOR_CLIF_PROJECT.md`, `respiratory_support_mapping.md` | none |
+
+**Status:** adopted on 2026-12-03 and open to review. The item orders and precedence lists are in the mapping YAML files.
+
+Row counts are unchanged. Values change only at these keys, and only where the old, arbitrary pick differed from the rule.
+
+### 18. Ventilator mode
+
+**Why:** 505 of the 15,700,796 timestamps with a ventilator mode have two or more conflicting mode records:
+
+- 91 come from two ventilator items: Servo-i/U (12290) with its second-ventilator item 12347 "Ventilatie Mode (Set) (2)" at 80 timestamps in 7 admissions, Evita 1 with Evita 4 at 8, and Servo-i/U with an Evita at 3.
+- 414 are one item charted with two modes at the same time, mostly on the Evita 1 (329) and the Evita 4 (62). The most frequent pairs are `CPAP` with `CPAP_ASB` (100), `ASB` with `CPAP` (82), `ASB` with `CPAP_ASB` (70) and `CPPV_Assist` with `Pressure Controled` (44).
+
+The records differ in `mode_name` at 427 of these timestamps and in `mode_category` at 137. No conflict mixes an invasive with a non-invasive mode, so `device_category` is not affected.
+
+**What:** each timestamp keeps one mode record, chosen in this order:
+
+1. The item listed first in `mode_items`: Servo-i/U (12290), Servo-i/U (2nd) (12347), Evita 4 (6685), Evita 1 (9534), BiPAP Vision (12376). This is the "first-listed item wins" rule of fix 3.
+2. The most recent entry (highest `updatedat`), as in AmsterdamUMCdb's `gcs.sql` and this repository's `hospital_diagnosis` ranking.
+3. The lowest `valueid`, which is the first option in the ventilator's mode list.
+
+Step 3 decides most same-item conflicts, because those records were entered together and never corrected: `updatedat` equals `registeredat` in all 832 of their rows, and step 2 separates only 58 of the 414. Step 3 is a fixed fallback, not a clinical judgement. The mode lists of all three ventilators put most controlled modes before spontaneous ones (Evita 1: `IPPV` 1, `CPPV_Assist` 4, `ASB` 7, `CPAP` 8, `CPAP_ASB` 9), so in mixed pairs it usually keeps the controlled mode, for example `CPPV_Assist` over `CPAP_ASB`.
+
+**Alternatives considered:**
+
+- Most recent entry first: it separates only 54 of the 91 conflicts between two ventilator items.
+- Ranking modes by level of support: CLIF defines no such ranking for `mode_category`, and most conflicts are between modes of the same category.
+
+### 19. O2 device
+
+**Why:** 5,017 of the 642,233 timestamps with an O2-device record (item 8189 "Toedieningsweg") have two or three different devices. 4,977 of them have no ventilator mode, so the pick sets the row's `device_name` and `device_category`. At 3,587 timestamps the devices fall into different CLIF categories. Most are two devices used together:
+
+| Devices | CLIF categories | Timestamps |
+|---|---|---:|
+| Diep Nasaal + O2-bril | Nasal Cannula | 927 |
+| Diep Nasaal + Kapje | Nasal Cannula + Face Mask | 885 |
+| Diep Nasaal + Kinnebak | Nasal Cannula + Face Mask | 437 |
+| Kapje + O2-bril | Face Mask + Nasal Cannula | 401 |
+| Kinnebak + O2-bril | Face Mask + Nasal Cannula | 396 |
+| Diep Nasaal + Non-Rebreathing masker | Nasal Cannula + Face Mask | 365 |
+
+**What:** each timestamp keeps one O2-device record, chosen in this order:
+
+1. The highest level of support, in the order clifpy uses to rank devices for the respiratory SOFA score (`DEVICE_RANK_DICT` in `clifpy/utils/sofa_polars.py`, commit `1abce93`): IMV, NIPPV, CPAP, High Flow NC, Face Mask, Trach Collar, Nasal Cannula, Other, Room Air. The list is `o2_device_precedence` in the YAML.
+2. The most recent entry.
+3. The lowest `valueid`.
+
+When oxygen is given through two devices at once, the one with more support describes the level of respiratory support, and it is the device clifpy's SOFA score would count. Step 2 separates only 12 of the 5,017 timestamps. At 2,707 of the 4,977 timestamps without a mode, a face mask now wins over a nasal cannula.
+
+### 20. GCS and BPS totals
+
+**Why:** every component row stays in the output, but a total needs one score per component. At 3,860 of the 241,366 GCS totals, at least one component was recorded more than once with different scores, and a different pick could move the total by up to 12 points (median 4). Per component there are 2,517 such timestamps for eye, 2,407 for motor and 2,949 for verbal. Most pair a bedside item with one of the NICE registry items (19635–19640): for eye, 2,261 pair 6732 "Actief openen van de ogen" with 19638 "E_EMV_NICE_Opname", and 125 pair the NICE items 19635 and 19638. 12 of the 60,078 BPS totals have the same problem (14 component conflicts, all recorded by nurses).
+
+**What:** AmsterdamUMCdb's own [`gcs.sql`](https://github.com/AmsterdamUMC/AmsterdamUMCdb/blob/5422b94/amsterdamumcdb/sql/common/legacy/gcs.sql) keeps one record per `(admissionid, measuredat)`, in this order:
+
+1. Who recorded it ("prefer documentation by senior staff/SOFA trained staff"): `ICV_Medisch Staflid`, `ICV_Medisch`, `ANES_Anesthesiologie`, `ICV_Physician assistant`, `ICH_Neurochirurgie`, `ICV_IC-Verpleegkundig`, `ICV_MC-Verpleegkundig`, then anyone else.
+2. The most recent `updatedat` ("prefer most recent updates/corrections").
+3. The highest score.
+
+The totals now use this order for each component. `gcs.sql` sorts whole combinations of eye, motor and verbal records, but it compares each component's keys separately, so the result is the same as choosing each component on its own, which is what the pipeline does. BPS uses the same order. The list is `total_component_precedence` in the YAML.
+
+**Evidence:** staff rank decides 963 of the eye conflicts, 906 of the motor and 1,179 of the verbal ones; the most recent entry decides 1,531, 1,475 and 1,738; the highest score decides the remaining 23, 26 and 32. For BPS, the most recent entry decides all 14.
+
+**Effect:** the kept record is a NICE registry item at about 90% of the conflicting component timestamps (eye 2,299 of 2,517, motor 2,247 of 2,407, verbal 2,702 of 2,949), because the registry items are entered by physicians, and usually later. At 3,334 of the conflicting timestamps a total can be formed both from bedside items alone and from registry items alone. The two differ in both directions (registry minus bedside: median −1 point, interquartile range −6 to +3), and the kept total equals the registry total at 2,987 of them. See [Known issues](#known-issues-not-addressed).
+
+### 21. `ecmo_mcs`
+
+- **Numeric values:** the pivot took `first()` within each timestamp. It now uses the rule of fix 3: the earliest-listed item, then the lowest value. Each column has one item, so only duplicate rows matter. 7 item-timestamps have two different values, for example blood flow 3.7 and 365 L/min, and sweep 2.4 and 77 L/min. In these two the higher value is not plausible, and the lowest value keeps 3.7 and 2.4.
+- **IABP:** the two IABP process items, 10430 "IABP" and 9164 "IABP femoralis", start at the same time 23 times. The item listed first in `iabp_itemids`, 10430, now wins, so `device_name` is "IABP".
+- **ECMO type:** 213 timestamps have repeated type records. They all agree, but the pick is now by name, so it cannot depend on row order.
+
+### 22. Helper and documentation
+
+- [utils.py](clif_etl/utils.py): the new `pick_first(lf, key, order_by, descending)` keeps one row per key, the first in an explicit order, with nulls last. It sorts inside each group of a `group_by`, so the result does not depend on input order. All the picks above use it, except the numeric pivots, which use ordered `min()` aggregations as in fix 3.
+- [GUIDE_FOR_CLIF_PROJECT.md](GUIDE_FOR_CLIF_PROJECT.md): a new "Conflicting Records" section says not to use `unique(keep="first")`, `.first()` or `.last()` to choose among records. New checklist items: make that choice independent of row order, and build a new table twice to confirm identical content. Updated limitations for `respiratory_support` and `patient_assessments`.
+- [README.md](README.md): progress-table notes for `respiratory_support` and `patient_assessments`. The Output section says that rebuilding a table gives the same content, while row order and file size vary.
+- [respiratory_support_mapping.md](mappings/respiratory_support_mapping.md): the precedence section covers modes and O2 devices.
+- Comments in the three YAML files. The `patient_assessments.yaml` description now cites the upstream `gcs.sql`, because the local `ref/AmsterdamUMCdb/` path it named is not in the repository.
+
+### Verification
+
+- **Synthetic test:** a small dataset in the AmsterdamUMCdb layout, with a constructed tie for each rule and each of its steps, went through the three transformers with the CSV rows in 8 orders: as written, reversed, and 6 shuffles. All 8 gave identical output, and all 17 expected winners were picked. On its own, `pick_first()` chose the same row in all 720 orderings of a 6-row example.
+- **Reproducibility on the full dataset:** the three tables were built twice, with Polars' default 15 threads and with `POLARS_MAX_THREADS=6`. Row order and file size differed (267,626,638 and 273,612,833 bytes for `respiratory_support`), but the content was identical, comparing order-independent hashes of every row.
+- **Correctness on the full dataset:** an independent recomputation from the source, which sorts eagerly instead of using `pick_first()`, reproduces the winner at all 505 conflicting mode timestamps and all 4,977 conflicting O2 timestamps without a mode, and every GCS (241,366) and BPS (60,078) total.
+- **Changes from the previous output** (the 10:51 run): row counts are unchanged.
+  - `respiratory_support` changed at 2,817 timestamps, all of them with conflicting mode or O2 records: `device_name` 2,588, `device_category` 1,799, `mode_name` 235, `mode_category` 73.
+  - `patient_assessments` changed in 3,395 GCS totals and 8 BPS totals, and nowhere else.
+  - `ecmo_mcs` changed in 3 ECMO rows and 23 IABP rows.
+- **Performance:** the three tables took 4.1 minutes with peak memory of 15.0 GB, against about 3.9 minutes before; `respiratory_support` took 159 s instead of 150 s.
+
 ## Known issues not addressed
 
 These were identified in the reviews above and deliberately left for a later decision:
@@ -309,5 +416,6 @@ These were identified in the reviews above and deliberately left for a later dec
   - **Zero-length ICU episodes:** 3 ICU rows in `adt` have `out_dttm` equal to `in_dttm`. For 2 of them, the post-ICU destination row starts at the same instant, so the key (`hospitalization_id`, `in_dttm`) repeats. The CLIF 2.1 ETL guidance says to drop zero-duration stays.
   - **Open-ended destination rows:** the 19,192 post-ICU destination rows in `adt` have a null `out_dttm`. This is by design (see the [guide](GUIDE_FOR_CLIF_PROJECT.md#adt-is-icumc-centered)); CLIF 2.1 lists `out_dttm` as required but does not say whether it may be null.
   - **`output`** has no CLIF 2.1 schema in clifpy, so it was not checked.
+- **NICE registry items in GCS totals:** the six NICE registry items (19635–19640, 227,931 rows, mostly entered by physicians) are mapped as GCS components alongside the bedside items, as in `gcs.sql`. Where a registry item and a bedside item disagree at the same timestamp, the `gcs.sql` precedence keeps the registry item about 90% of the time ([fix 20](#20-gcs-and-bps-totals)). Whether registry entries should feed `gcs_total`, or appear as component rows at all, has not been decided.
 - **Memory:** `vitals` holds about 13 GiB in memory before it is written. Run it separately on machines with 24 GiB of RAM or less.
 - **Deprecated Polars APIs:** `replace(..., default=)` and `collect(streaming=True)` work on the locked Polars 1.39.3 but print deprecation warnings.

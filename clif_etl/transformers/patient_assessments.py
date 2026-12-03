@@ -2,7 +2,7 @@ import polars as pl
 import yaml
 
 from clif_etl.transformers.base import BaseTransformer
-from clif_etl.utils import build_timestamp_expr
+from clif_etl.utils import build_timestamp_expr, pick_first
 
 ASSESSMENT_COLUMNS = [
     "hospitalization_id",
@@ -25,11 +25,13 @@ class PatientAssessmentsTransformer(BaseTransformer):
         source_path = self.config.input_path / raw["source"]["table"]
         ts_config = self.config.timestamp
         adm_lookup = self._admission_lookup()
+        # registeredby precedence for picking one record per component for the totals
+        staff = raw["total_component_precedence"]["registeredby"]
 
         frames: list[pl.LazyFrame] = []
 
         # Step 1: GCS components + total
-        gcs_frames = self._transform_gcs(raw["gcs"], source_path, ts_config, adm_lookup)
+        gcs_frames = self._transform_gcs(raw["gcs"], source_path, ts_config, adm_lookup, staff)
         frames.extend(gcs_frames)
 
         # Step 2: RASS
@@ -46,7 +48,7 @@ class PatientAssessmentsTransformer(BaseTransformer):
         frames.append(self._transform_cam(raw["cam_icu"], source_path, ts_config, adm_lookup))
 
         # Step 5: BPS total
-        frames.append(self._transform_bps(raw["bps"], source_path, ts_config, adm_lookup))
+        frames.append(self._transform_bps(raw["bps"], source_path, ts_config, adm_lookup, staff))
 
         return pl.concat(frames)
 
@@ -54,8 +56,23 @@ class PatientAssessmentsTransformer(BaseTransformer):
         return (
             pl.scan_csv(str(source_path), infer_schema_length=10000, encoding="utf8-lossy")
             .filter(pl.col("itemid").is_in(item_ids))
-            .select("admissionid", "itemid", "valueid", "value", "measuredat")
+            .select("admissionid", "itemid", "valueid", "value", "measuredat", "registeredby", "updatedat")
         )
+
+    @staticmethod
+    def _staff_rank_expr(staff: list[str]) -> pl.Expr:
+        """Position of registeredby in the precedence list; anyone else ranks after it."""
+        return (
+            pl.col("registeredby")
+            .replace_strict(staff, list(range(len(staff))), default=len(staff), return_dtype=pl.Int64)
+            .fill_null(len(staff))
+        )
+
+    @staticmethod
+    def _pick_component(lf: pl.LazyFrame, key: list[str], score: str) -> pl.LazyFrame:
+        """One record per key for a total, as in AmsterdamUMCdb's gcs.sql (CHANGES.md fix 20):
+        the highest-ranked registeredby, then the most recent entry, then the highest score."""
+        return pick_first(lf, key, ["_staff_rank", "updatedat", score], [False, True, True])
 
     def _transform_simple(
         self, config: dict, source_path, ts_config, adm_lookup: pl.LazyFrame,
@@ -91,9 +108,11 @@ class PatientAssessmentsTransformer(BaseTransformer):
 
     def _transform_gcs(
         self, gcs_config: dict, source_path, ts_config, adm_lookup: pl.LazyFrame,
+        staff: list[str],
     ) -> list[pl.LazyFrame]:
         """GCS: 3 components (eye, motor, verbal) + derived total."""
         component_frames = {}
+        total_inputs = {}
 
         for component, category in [
             ("eye_items", "gcs_eye"),
@@ -139,32 +158,24 @@ class PatientAssessmentsTransformer(BaseTransformer):
 
             component_lf = lf.select(*ASSESSMENT_COLUMNS)
             component_frames[category] = component_lf
+            total_inputs[category] = lf.select(
+                "hospitalization_id", "recorded_dttm", "numerical_value", "updatedat",
+                self._staff_rank_expr(staff).alias("_staff_rank"),
+            )
 
-        # Derive GCS total: join eye+motor+verbal at (admissionid, measuredat)
-        eye_scores = (
-            component_frames["gcs_eye"]
-            .select(
-                "hospitalization_id", "recorded_dttm",
-                pl.col("numerical_value").alias("_eye_score"),
+        # Derive GCS total: join eye+motor+verbal at (admissionid, measuredat). Every
+        # component row stays in the output, but a component can be recorded more than
+        # once at a timestamp with different scores, so the total uses one record each.
+        key = ["hospitalization_id", "recorded_dttm"]
+
+        def best(category: str, alias: str) -> pl.LazyFrame:
+            return self._pick_component(total_inputs[category], key, "numerical_value").select(
+                *key, pl.col("numerical_value").alias(alias)
             )
-            .unique(subset=["hospitalization_id", "recorded_dttm"], keep="first")
-        )
-        motor_scores = (
-            component_frames["gcs_motor"]
-            .select(
-                "hospitalization_id", "recorded_dttm",
-                pl.col("numerical_value").alias("_motor_score"),
-            )
-            .unique(subset=["hospitalization_id", "recorded_dttm"], keep="first")
-        )
-        verbal_scores = (
-            component_frames["gcs_verbal"]
-            .select(
-                "hospitalization_id", "recorded_dttm",
-                pl.col("numerical_value").alias("_verbal_score"),
-            )
-            .unique(subset=["hospitalization_id", "recorded_dttm"], keep="first")
-        )
+
+        eye_scores = best("gcs_eye", "_eye_score")
+        motor_scores = best("gcs_motor", "_motor_score")
+        verbal_scores = best("gcs_verbal", "_verbal_score")
 
         gcs_total = (
             eye_scores
@@ -226,6 +237,7 @@ class PatientAssessmentsTransformer(BaseTransformer):
 
     def _transform_bps(
         self, config: dict, source_path, ts_config, adm_lookup: pl.LazyFrame,
+        staff: list[str],
     ) -> pl.LazyFrame:
         """BPS: 3 components joined at same timestamp, total = sum."""
         items = config["items"]
@@ -236,26 +248,22 @@ class PatientAssessmentsTransformer(BaseTransformer):
         all_ids = [e["itemid"] for e in items]
         lf = self._scan_listitems(source_path, all_ids)
         lf = lf.join(adm_lookup, on="admissionid", how="inner")
+        lf = lf.with_columns(self._staff_rank_expr(staff).alias("_staff_rank"))
 
-        # Build per-component frames with only the columns needed for join
-        facial = (
-            lf.filter(pl.col("itemid") == items[0]["itemid"])
-            .select("admissionid", "measuredat", "patientid", "_epoch_yeargroup",
-                    pl.col("valueid").cast(pl.Float64).alias("_facial_score"))
-            .unique(subset=["admissionid", "measuredat"], keep="first")
-        )
-        body = (
-            lf.filter(pl.col("itemid") == items[1]["itemid"])
-            .select("admissionid", "measuredat",
-                    pl.col("valueid").cast(pl.Float64).alias("_body_score"))
-            .unique(subset=["admissionid", "measuredat"], keep="first")
-        )
-        vent = (
-            lf.filter(pl.col("itemid") == items[2]["itemid"])
-            .select("admissionid", "measuredat",
-                    pl.col("valueid").cast(pl.Float64).alias("_vent_score"))
-            .unique(subset=["admissionid", "measuredat"], keep="first")
-        )
+        # Build per-component frames with only the columns needed for join, one record
+        # per (admissionid, measuredat) chosen as for the GCS total
+        key = ["admissionid", "measuredat"]
+
+        def component(itemid: int, alias: str, extra: tuple[str, ...] = ()) -> pl.LazyFrame:
+            comp = lf.filter(pl.col("itemid") == itemid).select(
+                *key, *extra, pl.col("valueid").cast(pl.Float64).alias(alias),
+                "_staff_rank", "updatedat",
+            )
+            return self._pick_component(comp, key, alias).select(*key, *extra, alias)
+
+        facial = component(items[0]["itemid"], "_facial_score", ("patientid", "_epoch_yeargroup"))
+        body = component(items[1]["itemid"], "_body_score")
+        vent = component(items[2]["itemid"], "_vent_score")
 
         # Join all 3 components
         joined = (

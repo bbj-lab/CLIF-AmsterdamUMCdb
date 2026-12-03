@@ -77,6 +77,11 @@ Several items can fill the same column at the same `(admissionid, measuredat)`. 
 
 This matters most for the Servo observations. Expiratory and inspiratory tidal volume (12275, 12277) are both present at about 15.6M timestamps and differ at 98% of them (median 19 mL; 10% differ by more than 107 mL). Minute volume (12273, 12276) behaves the same way. The expiratory values are listed first and are therefore used.
 
+Mode and O2-device records from `listitems` are also reduced to one per timestamp, with a fixed precedence (CHANGES.md fixes 18 and 19):
+
+- **Ventilator mode:** the item listed first in `mode_items` wins, so Servo-i/U (12290) beats its second-ventilator item 12347, followed by Evita 4, Evita 1 and BiPAP Vision. Records of the same item go to the most recent entry (`updatedat`), then to the lowest `valueid`, which is the first option in the ventilator's mode list. 505 timestamps have conflicting mode records: 91 from two ventilator items and 414 from one item charted with two modes at once, such as `CPAP` and `CPAP_ASB`.
+- **O2 device (8189):** the device with the highest level of support wins, in the order of `o2_device_precedence` (clifpy's device ranking for the respiratory SOFA score), then the most recent entry, then the lowest `valueid`. 5,017 timestamps record two or three devices, usually two used together, such as a nasal cannula with a face mask.
+
 ---
 
 ## Mode Category Mapping

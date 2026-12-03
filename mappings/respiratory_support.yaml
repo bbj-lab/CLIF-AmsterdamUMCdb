@@ -199,6 +199,10 @@ listitems:
   source_table: "listitems.csv"
   timestamp_column: "measuredat"
 
+  # ORDER MATTERS: each timestamp keeps one mode record. When records conflict, the
+  # item listed first wins (e.g. Servo-i/U over its second-ventilator item 12347);
+  # records of the same item are then decided by the most recent entry (updatedat),
+  # then the lowest valueid. See CHANGES.md fix 18.
   mode_items:
     - itemid: 12290
       item: "Ventilatie Mode (Set)"
@@ -291,6 +295,24 @@ o2_device_category_map:
   17: "Face Mask"          # Non-Rebreathing masker
   18: "Trach Collar"       # Spreekcanule
   19: "Trach Collar"       # Spreekklepje
+
+# ── O2 device precedence ──────────────────────────────────────────────────
+# Each timestamp keeps one O2 device record. When several devices are recorded at the
+# same time (e.g. nasal cannula plus face mask), the device whose category comes first
+# in this list wins: the highest level of support first, in the order clifpy ranks
+# devices for the respiratory SOFA score (DEVICE_RANK_DICT in clifpy/utils/sofa_polars.py).
+# Unmapped categories come last. Ties go to the most recent entry (updatedat), then the
+# lowest valueid. See CHANGES.md fix 19.
+o2_device_precedence:
+  - "IMV"
+  - "NIPPV"
+  - "CPAP"
+  - "High Flow NC"
+  - "Face Mask"
+  - "Trach Collar"
+  - "Nasal Cannula"
+  - "Other"
+  - "Room Air"
 
 # ── Tracheostomy from processitems.csv ────────────────────────────────────
 processitems:

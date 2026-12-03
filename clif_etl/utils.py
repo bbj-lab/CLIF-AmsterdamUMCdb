@@ -101,3 +101,19 @@ def build_timestamp_expr(
         return pl.lit(fallback) + ms
 
     return expr.otherwise(pl.lit(fallback) + ms)
+
+
+def pick_first(
+    lf: pl.LazyFrame, key: list[str], order_by: list[str], descending: list[bool]
+) -> pl.LazyFrame:
+    """Keep one row per `key`: the first row when sorted by `order_by` (nulls last).
+
+    Use this instead of `unique(subset=key, keep="first")` or `.first()`, which keep
+    whichever row Polars happens to see first. The streaming engine does not fix that
+    order, so the choice can change from run to run. `order_by` must separate every pair
+    of rows that differ in the columns used later; then the result never depends on
+    input order. See CHANGES.md, fixes 18-21.
+    """
+    return lf.group_by(key).agg(
+        pl.all().sort_by(order_by, descending=descending, nulls_last=True).first()
+    )

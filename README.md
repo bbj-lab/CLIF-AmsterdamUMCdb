@@ -193,7 +193,7 @@ Generated Parquet files are written to `output/`:
 | `clif_code_status.parquet` | 15,762 | \~88 KB | Full code, DNAR, and AND status |
 | `clif_output.parquet` | 1,674,310 | \~9.5 MB | Urine output measurements |
 
-These counts and sizes are from a full local pipeline run and may change as mappings evolve. The rows for `labs`, `respiratory_support`, `medication_admin_continuous` and `output` were updated on 2026-12-01 after the changes recorded in [CHANGES.md](CHANGES.md). Each Parquet file has a companion `clif_<table>_summary.csv` with descriptive counts, value frequencies, and numeric ranges. Source labels are retained where the corresponding CLIF table provides a name field, but naming and provenance vary by table.
+These counts and sizes are from a full local pipeline run and may change as mappings evolve. The rows for `labs`, `respiratory_support`, `medication_admin_continuous` and `output` were updated on 2026-12-01 after the changes recorded in [CHANGES.md](CHANGES.md). Rebuilding a table from the same code and data gives the same content, but row order is not fixed, so file sizes can differ between runs: across four runs on 2026-12-03, `clif_respiratory_support.parquet` ranged from 228 MB to 261 MB. Each Parquet file has a companion `clif_<table>_summary.csv` with descriptive counts, value frequencies, and numeric ranges. Source labels are retained where the corresponding CLIF table provides a name field, but naming and provenance vary by table.
 
 ### Validation status
 
@@ -299,10 +299,10 @@ See existing mapping YAMLs and transformers for the pattern.
 | 5 | `labs` | Implemented | numericitems.csv | 71 numeric lab mappings with unit conversions, including kPa blood gases converted to mmHg; order, collection, and result times all use `measuredat`; blood-gas specimen type (arterial or venous) is not yet used |
 | 6 | `hospital_diagnosis` | Implemented | listitems.csv | APACHE/NICE custom codes rather than ICD codes |
 | 7 | `patient_procedures` | Implemented | procedureorderitems.csv + AMSTEL mapping in `ref/` | 384 of 428 items (97% of orders) map to a procedure concept; the rest are excluded; 7 items map to two concepts, so their orders appear twice; 203 of the 206 concepts have SNOMED CT codes, which CLIF 2.1 does not list as a `procedure_code_format` (see [Procedure Codes](#procedure-codes)) |
-| 8 | `respiratory_support` | Implemented | numericitems.csv + listitems.csv + processitems.csv | Devices, modes, tracheostomy, and respiratory parameters; when items collide at a timestamp, the first-listed item wins (e.g. expiratory tidal volume); `peak_inspiratory_pressure_set` is not populated |
+| 8 | `respiratory_support` | Implemented | numericitems.csv + listitems.csv + processitems.csv | Devices, modes, tracheostomy, and respiratory parameters; when records collide at a timestamp, a fixed precedence keeps one: the first-listed item for parameters and modes (e.g. expiratory tidal volume), the highest level of support for O2 devices; `peak_inspiratory_pressure_set` is not populated |
 | 9 | `medication_admin_continuous` | Implemented | drugitems.csv | Curated continuous medication subset; dose-rate units are composed from the source (e.g. `mg/hr`, `mcg/kg/min`) but not normalized |
 | 10 | `medication_admin_intermittent` | Implemented | drugitems.csv | Curated intermittent medication subset; dose units are not normalized |
-| 11 | `patient_assessments` | Implemented | listitems.csv | GCS, RASS, VAS, CAM-ICU, and BPS; Braden is not mapped |
+| 11 | `patient_assessments` | Implemented | listitems.csv | GCS, RASS, VAS, CAM-ICU, and BPS; when a component is recorded more than once at a timestamp, the GCS and BPS totals use one record per component, chosen as in AmsterdamUMCdb's `gcs.sql`; Braden is not mapped |
 | 12 | `position` | Implemented | listitems.csv | Prone versus not-prone observations only |
 | 13 | `crrt_therapy` | Implemented | numericitems.csv | CVVH parameters; device ID and dialysate flow are unavailable |
 | 14 | `ecmo_mcs` | Implemented | numericitems.csv + listitems.csv + processitems.csv | Limited ECMO metrics and IABP start observations |

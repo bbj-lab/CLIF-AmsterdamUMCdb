@@ -3,7 +3,9 @@ clif_version: "2.1"
 description: >
   Maps AmsterdamUMCdb listitems.csv assessment items to CLIF patient_assessments.
   Covers GCS (6 scoring systems), RASS, VAS pain, BPS (3 components → total), CAM-ICU.
-  GCS score formulas from ref/AmsterdamUMCdb/amsterdamumcdb/sql/common/legacy/gcs.sql.
+  GCS score formulas and the precedence for the totals are from AmsterdamUMCdb's
+  amsterdamumcdb/sql/common/legacy/gcs.sql (github.com/AmsterdamUMC/AmsterdamUMCdb,
+  commit 5422b94).
 
 source:
   table: "listitems.csv"
@@ -45,6 +47,24 @@ gcs:
     - { itemid: 16640, item: "MCA_Verbal",                 multiplier: 1,  offset: -5 }  # valueid - 5
     - { itemid: 19637, item: "V_EMV_NICE_24uur",           multiplier: 1,  offset: -9 }  # valueid - 9
     - { itemid: 19640, item: "V_EMV_NICE_Opname",          multiplier: 1,  offset: -15 } # valueid - 15
+
+# ── Precedence for the GCS and BPS totals ────────────────────────────────
+# A component can be recorded more than once at the same timestamp with different
+# scores, mostly a bedside GCS item (e.g. 6732) together with a NICE registry item
+# (e.g. 19638). Every component row is kept in the output, but each total uses one
+# record per component, chosen as in gcs.sql: the first registeredby in this list
+# ("prefer documentation by senior staff/SOFA trained staff"; anyone else comes after
+# the list), then the most recent entry (updatedat), then the highest score.
+# See CHANGES.md fix 20.
+total_component_precedence:
+  registeredby:
+    - "ICV_Medisch Staflid"
+    - "ICV_Medisch"
+    - "ANES_Anesthesiologie"
+    - "ICV_Physician assistant"
+    - "ICH_Neurochirurgie"
+    - "ICV_IC-Verpleegkundig"
+    - "ICV_MC-Verpleegkundig"
 
 # ── RASS (Richmond Agitation-Sedation Scale) ─────────────────────────────
 rass:

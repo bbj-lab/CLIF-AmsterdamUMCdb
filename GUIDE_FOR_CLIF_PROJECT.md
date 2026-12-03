@@ -124,6 +124,14 @@ The `--tables` option can run only table names already present in `config.yaml`.
 
 The pipeline calls `collect(streaming=True)` and then writes the resulting DataFrame. The final result is still materialized in memory, so row expansion, broad joins, and accidental many-to-many joins can exhaust memory.
 
+### Conflicting Records
+
+Several source records often share a key, for example two ventilator modes or two GCS eye scores at one timestamp. Keep one of them with `pick_first()` from `clif_etl/utils.py` and an explicit order, or with ordered aggregations such as the `min()` pivots in `respiratory_support`.
+
+Never use `unique(keep="first")`, `.first()` or `.last()` for this. Polars' streaming engine does not fix row order, so the record they keep can change from run to run. Before the 2026-12-03 fixes, two runs of the same code gave different GCS totals and ventilator modes (see [CHANGES.md](CHANGES.md#2026-12-03-deterministic-tie-breaks)).
+
+Make the order end with columns that separate every pair of records that differ in the values used later, such as `valueid`. Record each precedence rule in the mapping YAML and in CHANGES.md.
+
 ### Output and Validation
 
 Each table produces:
@@ -146,10 +154,10 @@ No general physiological or laboratory outlier filtering is currently applied. D
 | `labs` | Only mapped numeric results are included; order, collection, and result times all use `measuredat`; all blood gases are labelled arterial, although about 4% are venous or mixed venous (specimen source in `freetextitems` 11646 is not yet used). |
 | `hospital_diagnosis` | Uses APACHE/NICE-derived custom codes, not ICD codes; present-on-admission is assumed. |
 | `patient_procedures` | Uses the AMSTEL mapping committed in `ref/AMSTEL/data/mappings/`; items without a Procedure-domain concept are dropped (44 of 428 items, 3% of orders), and one-to-many mappings duplicate source events (7 items); codes are SNOMED CT for 203 of the 206 concepts, with 1 HCPCS and 2 ICD-9-CM codes, and neither SNOMED nor ICD-9 is a CLIF 2.1 `procedure_code_format`; rebuild `mappings/patient_procedures_codes.csv` with `scripts/build_procedure_codes.py` whenever the AMSTEL file changes. |
-| `respiratory_support` | Device and mode coverage is incomplete; HFNC is not reliably distinguishable and exact-time joins can leave fields null; when several items feed one column at a timestamp, the first-listed YAML item wins; `peak_inspiratory_pressure_set` is not populated. |
+| `respiratory_support` | Device and mode coverage is incomplete; HFNC is not reliably distinguishable and exact-time joins can leave fields null; when several records fill one field at a timestamp, a fixed precedence keeps one (the first-listed YAML item for parameters and modes, the highest level of support for O2 devices), so a second ventilator or a second O2 device at the same time is not represented; `peak_inspiratory_pressure_set` is not populated. |
 | `medication_admin_continuous` | Curated medication subset; dose-rate units are composed from the source (e.g. `mg/hr`, `mcg/kg/min`) but not normalized, and stop events are not emitted. |
 | `medication_admin_intermittent` | Curated medication subset; dose units are not normalized. |
-| `patient_assessments` | Covers GCS, RASS, VAS, CAM-ICU, and BPS; component totals require matching timestamps and Braden is not mapped. |
+| `patient_assessments` | Covers GCS, RASS, VAS, CAM-ICU, and BPS; component totals require matching timestamps; when a component is recorded more than once at a timestamp, every component row is kept but the total uses one record per component, chosen as in AmsterdamUMCdb's `gcs.sql`; GCS totals mix bedside items with NICE registry items; Braden is not mapped. |
 | `position` | Represents prone versus not-prone only. |
 | `crrt_therapy` | Mode is treated as CVVH; device ID and dialysate flow are unavailable. |
 | `ecmo_mcs` | ECMO metrics are limited; IABP is represented at process start rather than as a complete interval. |
@@ -166,7 +174,7 @@ The microbiology tables and standalone `scores` table are not implemented.
 -   [ ] Decide whether the record belongs to an ICU/MC episode or the patient as a whole.
 -   [ ] Join by `admissionid` when available and cast CLIF identifiers consistently to strings.
 -   [ ] Confirm that every timestamp is converted with the first-admission `_epoch_yeargroup`.
--   [ ] Decide how null, unknown, unmapped, duplicate, and conflicting values will be handled.
+-   [ ] Decide how null, unknown, unmapped, duplicate, and conflicting values will be handled, and make the choice independent of row order (see [Conflicting Records](#conflicting-records)).
 -   [ ] Decide whether source units require conversion and preserve the resulting reference unit.
 -   [ ] Preserve useful source labels in CLIF name fields without claiming they are standardized categories.
 -   [ ] Filter and project large source tables before joining.
@@ -179,6 +187,7 @@ The microbiology tables and standalone `scores` table are not implemented.
 -   [ ] Run `uv run main.py --config config.yaml --dry-run` and remember that this is only a basic mapping-load check.
 -   [ ] Run the table alone with `uv run main.py --config config.yaml --tables <table>`.
 -   [ ] Confirm the Parquet and summary files were generated.
+-   [ ] Run the table a second time and confirm that the content is identical; row order and file size may differ.
 -   [ ] Compare source and output row counts and explain filters, dropped joins, unpivoting, aggregation, and duplication.
 -   [ ] Check identifier uniqueness at the correct grain.
 -   [ ] Check patient and hospitalization foreign-key coverage.
