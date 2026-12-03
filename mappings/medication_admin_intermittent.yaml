@@ -127,9 +127,9 @@ drugitems:
     - { itemid: 9151,  item: "Cefuroxim (Zinacef)",                 med_category: "cefuroxime",             med_group: "CMS_sepsis_qualifying_antibiotics" }
     - { itemid: 15739, item: "Ecalta (Anidulafungine)",             med_category: "anidulafungin",          med_group: "CMS_sepsis_qualifying_antibiotics" }
     - { itemid: 7208,  item: "Erythromycine (Erythrocine)",         med_category: "erythromycin",           med_group: "CMS_sepsis_qualifying_antibiotics" }
-    - { itemid: 7123,  item: "Imipenem (Tienam)",                   med_category: "imipenem_cilastatin",    med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 7123,  item: "Imipenem (Tienam)",                   med_category: "imipenem",               med_group: "CMS_sepsis_qualifying_antibiotics" }
     - { itemid: 8394,  item: "Co-Trimoxazol (Bactrimel)",           med_category: "trimethoprim_sulfamethoxazole", med_group: "CMS_sepsis_qualifying_antibiotics" }
-    - { itemid: 6871,  item: "Benzylpenicilline (Penicilline)",     med_category: "penicillin_g",           med_group: "CMS_sepsis_qualifying_antibiotics" }
+    - { itemid: 6871,  item: "Benzylpenicilline (Penicilline)",     med_category: "penicillin",             med_group: "CMS_sepsis_qualifying_antibiotics" }
     - { itemid: 8549,  item: "Belcomycine (Colistinesulfaat) 4x",   med_category: "colistin",               med_group: "CMS_sepsis_qualifying_antibiotics" }
     - { itemid: 20175, item: "Colistine",                           med_category: "colistin",               med_group: "CMS_sepsis_qualifying_antibiotics" }
     - { itemid: 6953,  item: "Rifampicine (Rifadin)",               med_category: "rifampin",               med_group: "CMS_sepsis_qualifying_antibiotics" }

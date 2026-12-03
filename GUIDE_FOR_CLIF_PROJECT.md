@@ -75,7 +75,8 @@ Rules:
 ### Demographics Are Limited
 
 -   Sex is mapped from the Dutch source values in `admissions.gender`.
--   Race, ethnicity, and language are not collected and are set to `Unknown`.
+-   Race, ethnicity, and language are not collected. Race and ethnicity are set to `Unknown` and language to `Unknown or NA`, the spellings of the CLIF 2.1 vocabularies.
+-   Birth date is not collected; `patient.birth_date` is null.
 -   Empty provenance names for unavailable demographics do not mean the values were measured.
 -   Death time uses the same synthetic patient-relative timestamp conversion.
 
@@ -138,9 +139,9 @@ No general physiological or laboratory outlier filtering is currently applied. D
 
 | Table | Limitation to check before use |
 |------------------------------------|------------------------------------|
-| `patient` | Race, ethnicity, and language are unavailable and set to `Unknown`. |
+| `patient` | Race and ethnicity are unavailable and set to `Unknown`, language to `Unknown or NA`; birth date is unavailable and null. |
 | `hospitalization` | Represents an ICU/MC episode, not the complete hospital encounter; age is range-derived. |
-| `adt` | ICU/MC-centered with inferred, open-ended destination rows; not a complete movement feed. |
+| `adt` | ICU/MC-centered with inferred, open-ended destination rows; not a complete movement feed; `location_type` is CLIF's default `general_icu` on every ICU row because the source has no ICU type; 3 ICU episodes have zero length. |
 | `vitals` | Weight and height are range-derived; continuous values are not clinically range-filtered. |
 | `labs` | Only mapped numeric results are included; order, collection, and result times all use `measuredat`; all blood gases are labelled arterial, although about 4% are venous or mixed venous (specimen source in `freetextitems` 11646 is not yet used). |
 | `hospital_diagnosis` | Uses APACHE/NICE-derived custom codes, not ICD codes; present-on-admission is assumed. |

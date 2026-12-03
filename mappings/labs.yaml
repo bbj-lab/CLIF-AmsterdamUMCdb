@@ -47,13 +47,13 @@ numericitems:
       item: "pH (bloed)"                  # Blood pH (new system)
       lab_category: "ph_arterial"
       lab_order_category: "blood_gas"
-      reference_unit: ""
+      reference_unit: "(no units)"
       conversion_factor: 1.0
     - itemid: 6848
       item: "PH"                          # Blood pH (old system)
       lab_category: "ph_arterial"
       lab_order_category: "blood_gas"
-      reference_unit: ""
+      reference_unit: "(no units)"
       conversion_factor: 1.0
     - itemid: 9990
       item: "pCO2 (bloed)"               # Partial pressure CO2 (new)
@@ -359,13 +359,13 @@ numericitems:
       item: "Prothrombinetijd (bloed)"   # INR (new system, instrument 1)
       lab_category: "inr"
       lab_order_category: "coags"
-      reference_unit: ""
+      reference_unit: "(no units)"
       conversion_factor: 1.0
     - itemid: 11894
       item: "Prothrombinetijd  (bloed)"  # INR (new system, instrument 2)
       lab_category: "inr"
       lab_order_category: "coags"
-      reference_unit: ""
+      reference_unit: "(no units)"
       conversion_factor: 1.0
 
     # ═══════════════════════════════════════════════════════════════════════

@@ -1,6 +1,6 @@
 # Changes
 
-This file records the changes made on 2026-12-01 before the first full local run of the AmsterdamUMCdb - version Rembrandt → CLIF 2.1 pipeline. Each entry gives what changed, why, and the effect on the outputs. Evidence figures were measured on the full AmsterdamUMCdb - version Rembrandt dataset unless stated otherwise.
+This file records the changes made on 2026-12-01 before the first full local run of the AmsterdamUMCdb - version Rembrandt → CLIF 2.1 pipeline, and the [CLIF 2.1 schema fixes of 2026-12-02](#2026-12-02-clif-21-schema-fixes). Each entry gives what changed, why, and the effect on the outputs. Evidence figures were measured on the full AmsterdamUMCdb - version Rembrandt dataset unless stated otherwise.
 
 ## Summary
 
@@ -201,16 +201,64 @@ Other checks on the full outputs:
 
 `vitals`, `patient`, `hospitalization` and `adt` were not re-run because none of these changes affect them.
 
+## 2026-12-02: CLIF 2.1 schema fixes
+
+**Trigger:** the SOFA step of [CLIF-preprocessing](https://github.com/bbj-lab/CLIF-preprocessing) failed on these outputs with `TypeError: Can only merge Series or DataFrame objects, a <class 'NoneType'> was passed`. clifpy's encounter stitching requires `adt.hospital_id`. Without it, stitching raises `ValueError: Missing required columns in ADT DataFrame: ['hospital_id']`, clifpy logs that error and carries on without an encounter mapping, and the SOFA merge then fails.
+
+**Audit:** every output table was then checked against clifpy 2.1.0's CLIF 2.1 schemas and the CLIF 2.1 data dictionary and mCIDE lists. The checks covered required columns, data types, permissible category values, lab reference units, and the medication category-to-group map. The fixes below are the discrepancies with an unambiguous correct value. The rest are listed under [Known issues not addressed](#known-issues-not-addressed).
+
+| # | Change | Files | Rows changed |
+|---:|---|---|---:|
+| 10 | `adt.hospital_id` added: constant `vumc` | `adt.py`, `adt.yaml` | 42,298 |
+| 11 | `adt.location_type` added: `general_icu` on ICU rows, null elsewhere | `adt.py`, `adt.yaml` | 19,070 ICU rows |
+| 12 | `patient.language_category` `Unknown` → `Unknown or NA`; `patient.birth_date` added, all null | `patient.py`, `patient.yaml` | 20,109 |
+| 13 | pH and INR `reference_unit` `""` → `(no units)` | `labs.yaml` | 878,838 |
+| 14 | Medication vocabulary: `imipenem_cilastatin` → `imipenem`, `penicillin_g` → `penicillin`; `magnesium_sulfate` group `fluids_electrolytes` → `others` | `medication_admin_intermittent.yaml`, `medication_admin_continuous.yaml` | 15,148 intermittent, 455 continuous |
+
+### 10. `adt.hospital_id`
+
+`hospital_id` is a required CLIF 2.1 column ("a unique ID to each hospital within a healthsystem"), and clifpy needs it to stitch encounters. AmsterdamUMCdb comes from one hospital, Amsterdam UMC location VUmc; the source's own destination names are "VU afdeling ...". Every row gets the constant `vumc`, set in `adt.yaml`.
+
+### 11. `adt.location_type`
+
+`location_type` is a required CLIF 2.1 column that gives the type of ICU. The data dictionary maps it only for ICU locations, and its examples leave it blank on ward and procedural rows. AmsterdamUMCdb does not record an ICU type. Every ICU row (19,070: the `IC` and `IC&MC` episodes and the ICU destination rows) therefore gets `general_icu`, which CLIF describes as "no restrictions on patient type … choose this if unsure about ICU type details". All other rows (23,228) have a null `location_type`. The ICU destination codes (for example `ICAR` and `ICVI`) could later be mapped to a more specific type if their meanings are confirmed.
+
+### 12. `patient.language_category` and `patient.birth_date`
+
+CLIF 2.1's language vocabulary spells the unknown value `Unknown or NA`, unlike race, ethnicity and sex, which use `Unknown`. `birth_date` is a required CLIF 2.1 column (DATE). AmsterdamUMCdb gives only an age group, so the column is present and all null. clifpy's validator reports this column as "High Missingness". It also reports it as a TIMESTAMP, although the Parquet type is DATE; clifpy reports the same for its own demo data.
+
+### 13. pH and INR reference unit
+
+The CLIF 2.1 lab vocabulary gives `ph_arterial` and `inr` the reference unit `(no units)`. The four items (12310, 6848, 11893, 11894) had an empty string. This affected 685,148 pH and 193,690 INR rows. The other lab units differ from clifpy's spellings only in case (`mg/dL` against `mg/dl`), and clifpy compares units case-insensitively, so they were left alone.
+
+### 14. Medication vocabulary
+
+- **`imipenem` (item 7123, 14,593 rows):** CLIF has no `imipenem_cilastatin` category. Its `imipenem` category lists "IMIPENEM-CILASTATIN" among its examples, and imipenem-relebactam has a category of its own.
+- **`penicillin` (item 6871, 555 rows):** CLIF has no `penicillin_g` category. Its `penicillin` category lists "PENICILLIN G" among its examples.
+- **`magnesium_sulfate` group (item 9002, 455 rows):** clifpy's 2.1 category-to-group map puts `magnesium_sulfate` in `others`.
+
+### Verification
+
+`adt`, `patient`, `labs`, `medication_admin_continuous` and `medication_admin_intermittent` were re-run on the full dataset, which took 83 s with peak memory of 9.9 GB. For each table:
+
+- Row counts are unchanged.
+- The old and new outputs are identical, row for row, in every column other than the ones changed above.
+- The schema audit no longer reports the problems fixed here.
+
+clifpy's encounter stitching now succeeds on the new `adt` and the existing `hospitalization`, linking 23,106 hospitalizations into 22,742 encounter blocks.
+
 ## Known issues not addressed
 
-These were identified in the same review and deliberately left for a later decision:
+These were identified in the reviews above and deliberately left for a later decision:
 
 - **Blood-gas specimen type:** all blood gases are labelled arterial. About 4% of the specimen records in `freetextitems` (itemid 11646) are venous or mixed venous. About 1% hold other entries such as "volgt" (follows), "Vervalt" (cancelled) or "ZIE-OPM" (see comment).
 - **Drug mapping approximations:** terlipressin is mapped to `vasopressin`, thiopental to `pentobarbital`, esketamine to `ketamine`, and piperacillin to `piperacillin_tazobactam`. The enteral colistin, tobramycin and amphotericin B used for selective digestive decontamination are grouped with `CMS_sepsis_qualifying_antibiotics`.
-- **CLIF 2.1 vocabulary conformance**, as checked against clifpy's 2.1 schemas:
-  - `language_category` should be `Unknown or NA`.
-  - pH and INR should use the reference unit `(no units)`.
-  - `adt.hospital_id`, `adt.location_type` and `patient.birth_date` are missing.
-  - Some `lab_order_category` values and med categories or groups differ from the vocabulary.
+- **CLIF 2.1 conformance gaps remaining after the 2026-12-02 fixes**, as checked against clifpy's 2.1 schemas and the CLIF 2.1 data dictionary. Each has no correct CLIF 2.1 value, or needs a decision about the data:
+  - **Medication categories with no CLIF 2.1 equivalent:** `flucloxacillin` (item 7227, 12,072 intermittent rows); CLIF lists cloxacillin, dicloxacillin, oxacillin and nafcillin, but not flucloxacillin. `naloxone` (item 7212, 156 intermittent rows) is a category in CLIF 3.0 but not in 2.1. `alteplase` (item 6963, 99 continuous rows) is a 2.1 category for intermittent medications only.
+  - **Code formats:** `diagnosis_code_format` is `AMSTERDAM_APACHE`, where CLIF 2.1 allows only `ICD10CM` and `ICD9CM`. `procedure_code_format` is `SNOMED`, where it allows only `CPT`, `ICD10PCS` and `HCPCS`. The source has no ICD, CPT or HCPCS codes.
+  - **`hospitalization.age_at_admission`** is a decimal (age-group midpoints such as 28.5, and 80 for `80+`), where CLIF 2.1 specifies an integer.
+  - **Zero-length ICU episodes:** 3 ICU rows in `adt` have `out_dttm` equal to `in_dttm`. For 2 of them, the post-ICU destination row starts at the same instant, so the key (`hospitalization_id`, `in_dttm`) repeats. The CLIF 2.1 ETL guidance says to drop zero-duration stays.
+  - **Open-ended destination rows:** the 19,192 post-ICU destination rows in `adt` have a null `out_dttm`. This is by design (see the [guide](GUIDE_FOR_CLIF_PROJECT.md#adt-is-icumc-centered)); CLIF 2.1 lists `out_dttm` as required but does not say whether it may be null.
+  - **`output`** has no CLIF 2.1 schema in clifpy, so it was not checked.
 - **Memory:** `vitals` holds about 13 GiB in memory before it is written. Run it separately on machines with 24 GiB of RAM or less.
 - **Deprecated Polars APIs:** `replace(..., default=)` and `collect(streaming=True)` work on the locked Polars 1.39.3 but print deprecation warnings.

@@ -27,8 +27,11 @@ class PatientTransformer(BaseTransformer):
             pl.lit("").alias("race_name"),
             pl.lit("Unknown").alias("ethnicity_category"),
             pl.lit("").alias("ethnicity_name"),
-            pl.lit("Unknown").alias("language_category"),
+            # CLIF 2.1's language vocabulary spells unknown "Unknown or NA"
+            pl.lit("Unknown or NA").alias("language_category"),
             pl.lit("").alias("language_name"),
+            # Required CLIF 2.1 column; AmsterdamUMCdb has only age groups, no birth date
+            pl.lit(None, dtype=pl.Date).alias("birth_date"),
             build_timestamp_expr("dateofdeath", self.config.timestamp).alias("death_dttm"),
         )
 
@@ -42,5 +45,6 @@ class PatientTransformer(BaseTransformer):
             "ethnicity_name",
             "language_category",
             "language_name",
+            "birth_date",
             "death_dttm",
         )

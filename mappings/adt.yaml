@@ -53,6 +53,24 @@ columns:
     transform: "constant"
     constant_value: "academic"
 
+  hospital_id:
+    # Required by CLIF 2.1 ("a unique ID to each hospital within a healthsystem")
+    # and by clifpy's encounter stitching. AmsterdamUMCdb is single-center: the
+    # ICU of Amsterdam UMC, location VUmc (destinations are "VU afdeling ...").
+    source_column: null
+    transform: "constant"
+    constant_value: "vumc"
+
+  location_type:
+    # CLIF 2.1 ICU type, set only on rows whose location_category is "icu"
+    # and null on all other rows, as in the CLIF data dictionary examples.
+    # The source has no unit-level ICU type, so every ICU row gets CLIF's
+    # default "general_icu" ("no restrictions on patient type ... choose this
+    # if unsure about ICU type details").
+    source_column: null
+    transform: "constant"
+    constant_value: "general_icu"
+
 # Destination-to-location mapping for generating ward transfer ADT records.
 # These create a second ADT row with in_dttm = ICU discharge time, out_dttm = null.
 # Source: admissions.destination codes from legacy dictionary itemid=10472 (Ontslagbestemming)

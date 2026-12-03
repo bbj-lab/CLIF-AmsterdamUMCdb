@@ -45,7 +45,7 @@ class AdtTransformer(BaseTransformer):
         dest_name_map = raw.get("destination_name_map", {})
 
         if not dest_adt_map:
-            return icu_records
+            return self._add_site_columns(icu_records)
 
         dest_codes = list(dest_adt_map.keys())
         dest_locations = list(dest_adt_map.values())
@@ -80,4 +80,26 @@ class AdtTransformer(BaseTransformer):
             )
         )
 
-        return pl.concat([icu_records, ward_records])
+        return self._add_site_columns(pl.concat([icu_records, ward_records]))
+
+    def _add_site_columns(self, lf: pl.LazyFrame) -> pl.LazyFrame:
+        """Add CLIF 2.1's hospital_id (constant) and location_type (ICU rows only)."""
+        hospital_id = self.mapping.columns["hospital_id"].constant_value
+        icu_type = self.mapping.columns["location_type"].constant_value
+        return lf.with_columns(
+            pl.lit(hospital_id, dtype=pl.Utf8).alias("hospital_id"),
+            pl.when(pl.col("location_category") == "icu")
+            .then(pl.lit(icu_type, dtype=pl.Utf8))
+            .otherwise(pl.lit(None, dtype=pl.Utf8))
+            .alias("location_type"),
+        ).select(
+            "hospitalization_id",
+            "patient_id",
+            "hospital_id",
+            "hospital_type",
+            "in_dttm",
+            "out_dttm",
+            "location_category",
+            "location_name",
+            "location_type",
+        )

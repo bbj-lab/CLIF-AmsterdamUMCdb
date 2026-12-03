@@ -48,7 +48,8 @@ output/              - Generated parquet files (not committed)
 - **`_name` columns**: Every `_category` column has a companion `_name` column preserving the original source value for traceability. For future tables using numericitems, `_name` will contain `"itemid: description"`.
 - **Range columns**: age, weight, height are binned ranges (e.g., "60-69", "80+", "59-"). Config `range_handling` controls extraction (midpoint/lower/upper/null).
 - **Gender**: Dutch "Man"/"Vrouw"/"" → Male/Female/Unknown.
-- **Race/Ethnicity/Language**: Not in AmsterdamUMCdb; set to "Unknown".
+- **Race/Ethnicity/Language**: Not in AmsterdamUMCdb; race and ethnicity set to "Unknown", language to "Unknown or NA" (CLIF 2.1 spellings). Birth date is unavailable; `birth_date` is null.
+- **Hospital/ICU type**: single-center, so ADT `hospital_id` is the constant "vumc"; ICU rows get `location_type` "general_icu" (CLIF's default), other rows null.
 - **Destination codes**: numeric codes 8-51 = VU hospital wards (tracked in ADT table). Codes 6,7 and "Overleden" = Expired.
 - **Admission type**: derived from `urgency` (0/1) + `origin` (Dutch string) via priority rule chain.
 

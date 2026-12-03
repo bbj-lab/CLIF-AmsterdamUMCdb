@@ -130,7 +130,7 @@ drugitems:
     - { itemid: 13019, item: "TPV StructoKabiven",            med_category: "tpn",                       med_group: "fluids_electrolytes" }
     - { itemid: 16799, item: "Olimel N9",                     med_category: "tpn",                       med_group: "fluids_electrolytes" }
     - { itemid: 18789, item: "TPV Smofkabiven",               med_category: "tpn",                       med_group: "fluids_electrolytes" }
-    - { itemid: 9002,  item: "Magnesiumsulfaat",              med_category: "magnesium_sulfate",         med_group: "fluids_electrolytes" }
+    - { itemid: 9002,  item: "Magnesiumsulfaat",              med_category: "magnesium_sulfate",         med_group: "others" }
 
     # ── GASTROINTESTINAL ──
     - { itemid: 7979,  item: "Pantoprazol (Pantozol)",        med_category: "pantoprazole",   med_group: "gastrointestinal" }

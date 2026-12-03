@@ -44,10 +44,18 @@ columns:
     constant_value: "Unknown"
 
   language_category:
-    # Not collected in AmsterdamUMCdb
+    # Not collected in AmsterdamUMCdb. CLIF 2.1's language vocabulary spells
+    # unknown "Unknown or NA" (race, ethnicity and sex use "Unknown").
     source_column: null
     transform: "constant"
-    constant_value: "Unknown"
+    constant_value: "Unknown or NA"
+
+  birth_date:
+    # Required CLIF 2.1 column (DATE). Not available: AmsterdamUMCdb gives
+    # only an age group per admission, so the column is all null.
+    source_column: null
+    transform: "constant"
+    constant_value: null
 
   death_dttm:
     source_column: "dateofdeath"

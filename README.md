@@ -246,7 +246,11 @@ Age, weight, and height are stored as binned ranges (e.g., `"60-69"`, `"80+"`, `
 
 ### Race/Ethnicity/Language
 
-Not collected in AmsterdamUMCdb (Dutch single-center hospital). Set to `"Unknown"` in CLIF output.
+Not collected in AmsterdamUMCdb (Dutch single-center hospital). Race and ethnicity are set to `Unknown` and language to `Unknown or NA`, the spellings used by the CLIF 2.1 vocabularies. Birth date is not available either, so `patient.birth_date` is null.
+
+### Hospital and ICU Type
+
+AmsterdamUMCdb comes from one hospital, so every ADT row has `hospital_id` `vumc` (Amsterdam UMC, location VUmc). The source does not record what kind of ICU a patient was in, so every ICU row has CLIF's default `location_type` `general_icu`; other rows have a null `location_type`.
 
 ## Adding New Tables
 
@@ -271,9 +275,9 @@ See existing mapping YAMLs and transformers for the pattern.
 
 | \# | CLIF Table | Status | Amsterdam Source | Notes |
 |---:|---|---|---|---|
-| 1 | `patient` | Implemented | admissions.csv | Sex and death time; race, ethnicity, and language are unavailable and set to `Unknown` |
+| 1 | `patient` | Implemented | admissions.csv | Sex and death time; race and ethnicity are unavailable and set to `Unknown`, language to `Unknown or NA`; birth date is unavailable and null |
 | 2 | `hospitalization` | Implemented | admissions.csv | Admission/discharge times, binned age, admission type, and discharge category |
-| 3 | `adt` | Implemented | admissions.csv | ICU/MC locations and selected post-ICU destinations; not a complete movement feed |
+| 3 | `adt` | Implemented | admissions.csv | ICU/MC locations and selected post-ICU destinations; not a complete movement feed; one `hospital_id` (`vumc`), and every ICU row has `location_type` `general_icu` |
 | 4 | `vitals` | Implemented | admissions.csv + numericitems.csv | Weight/height ranges plus heart rate, blood pressure, SpO2, respiratory rate, and temperature; no clinical-range filtering |
 | 5 | `labs` | Implemented | numericitems.csv | 71 numeric lab mappings with unit conversions, including kPa blood gases converted to mmHg; order, collection, and result times all use `measuredat`; blood-gas specimen type (arterial or venous) is not yet used |
 | 6 | `hospital_diagnosis` | Implemented | listitems.csv | APACHE/NICE custom codes rather than ICD codes |
