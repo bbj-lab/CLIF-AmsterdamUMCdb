@@ -178,7 +178,7 @@ Generated Parquet files are written to `output/`:
 |---|---:|---:|---|
 | `clif_patient.parquet` | 20,109 | \~72 KB | Patient demographics and death time |
 | `clif_hospitalization.parquet` | 23,106 | \~228 KB | Admission/discharge records |
-| `clif_adt.parquet` | 42,298 | \~436 KB | ICU/MC locations and selected post-ICU destinations |
+| `clif_adt.parquet` | 42,295 | \~438 KB | ICU/MC locations and selected post-ICU destinations |
 | `clif_vitals.parquet` | 223,042,392 | \~628 MB | Weight, height, and continuous vital signs |
 | `clif_labs.parquet` | 9,610,074 | \~73 MB | Mapped numeric laboratory results |
 | `clif_hospital_diagnosis.parquet` | 185,854 | \~360 KB | APACHE/NICE diagnosis records |
@@ -193,7 +193,7 @@ Generated Parquet files are written to `output/`:
 | `clif_code_status.parquet` | 15,762 | \~88 KB | Full code, DNAR, and AND status |
 | `clif_output.parquet` | 1,674,310 | \~9.5 MB | Urine output measurements |
 
-These counts and sizes are from a full local pipeline run and may change as mappings evolve. The rows for `labs`, `respiratory_support`, `medication_admin_continuous` and `output` were updated on 2026-12-01 after the changes recorded in [CHANGES.md](CHANGES.md). Rebuilding a table from the same code and data gives the same content, but row order is not fixed, so file sizes can differ between runs: across four runs on 2026-12-03, `clif_respiratory_support.parquet` ranged from 228 MB to 261 MB. Each Parquet file has a companion `clif_<table>_summary.csv` with descriptive counts, value frequencies, and numeric ranges. Source labels are retained where the corresponding CLIF table provides a name field, but naming and provenance vary by table.
+These counts and sizes are from a full local pipeline run and may change as mappings evolve. The rows for `labs`, `respiratory_support`, `medication_admin_continuous` and `output` were updated on 2026-12-01, and those for `adt` on 2026-12-03, after the changes recorded in [CHANGES.md](CHANGES.md). Rebuilding a table from the same code and data gives the same content, but row order is not fixed, so file sizes can differ between runs: across four runs on 2026-12-03, `clif_respiratory_support.parquet` ranged from 228 MB to 261 MB. Each Parquet file has a companion `clif_<table>_summary.csv` with descriptive counts, value frequencies, and numeric ranges. Source labels are retained where the corresponding CLIF table provides a name field, but naming and provenance vary by table.
 
 ### Validation status
 
@@ -294,7 +294,7 @@ See existing mapping YAMLs and transformers for the pattern.
 |---:|---|---|---|---|
 | 1 | `patient` | Implemented | admissions.csv | Sex and death time; race and ethnicity are unavailable and set to `Unknown`, language to `Unknown or NA`; birth date is unavailable and null |
 | 2 | `hospitalization` | Implemented | admissions.csv | Admission/discharge times, binned age, admission type, and discharge category |
-| 3 | `adt` | Implemented | admissions.csv | ICU/MC locations and selected post-ICU destinations; not a complete movement feed; one `hospital_id` (`vumc`), and every ICU row has `location_type` `general_icu` |
+| 3 | `adt` | Implemented | admissions.csv | ICU/MC locations and selected post-ICU destinations; not a complete movement feed; one `hospital_id` (`vumc`), and every ICU row has `location_type` `general_icu`; the 3 zero-length ICU episodes are dropped, as the CLIF ETL guide requires |
 | 4 | `vitals` | Implemented | admissions.csv + numericitems.csv | Weight/height ranges plus heart rate, blood pressure, SpO2, respiratory rate, and temperature; no clinical-range filtering |
 | 5 | `labs` | Implemented | numericitems.csv | 71 numeric lab mappings with unit conversions, including kPa blood gases converted to mmHg; order, collection, and result times all use `measuredat`; blood-gas specimen type (arterial or venous) is not yet used |
 | 6 | `hospital_diagnosis` | Implemented | listitems.csv | APACHE/NICE custom codes rather than ICD codes |

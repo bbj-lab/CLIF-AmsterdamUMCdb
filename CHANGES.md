@@ -1,6 +1,6 @@
 # Changes
 
-This file records the changes made on 2026-12-01 before the first full local run of the AmsterdamUMCdb - version Rembrandt → CLIF 2.1 pipeline, the [CLIF 2.1 schema fixes of 2026-12-02](#2026-12-02-clif-21-schema-fixes), the [procedure code fixes of 2026-12-03](#2026-12-03-procedure-codes), and the [deterministic tie-breaks of 2026-12-03](#2026-12-03-deterministic-tie-breaks). Each entry gives what changed, why, and the effect on the outputs. Evidence figures were measured on the full AmsterdamUMCdb - version Rembrandt dataset unless stated otherwise.
+This file records the changes made on 2026-12-01 before the first full local run of the AmsterdamUMCdb - version Rembrandt → CLIF 2.1 pipeline, the [CLIF 2.1 schema fixes of 2026-12-02](#2026-12-02-clif-21-schema-fixes), the [procedure code fixes of 2026-12-03](#2026-12-03-procedure-codes), the [deterministic tie-breaks of 2026-12-03](#2026-12-03-deterministic-tie-breaks), and the [removal of zero-length ADT stays on 2026-12-03](#2026-12-03-zero-length-adt-stays). Each entry gives what changed, why, and the effect on the outputs. Evidence figures were measured on the full AmsterdamUMCdb - version Rembrandt dataset unless stated otherwise.
 
 ## Summary
 
@@ -403,6 +403,42 @@ The totals now use this order for each component. `gcs.sql` sorts whole combinat
   - `ecmo_mcs` changed in 3 ECMO rows and 23 IABP rows.
 - **Performance:** the three tables took 4.1 minutes with peak memory of 15.0 GB, against about 3.9 minutes before; `respiratory_support` took 159 s instead of 150 s.
 
+## 2026-12-03: zero-length ADT stays
+
+| # | Change | Files | Rows changed |
+|---:|---|---|---:|
+| 23 | ADT records whose `out_dttm` equals `in_dttm` are dropped; documentation | `adt.py`, `adt.yaml`, `README.md`, `GUIDE_FOR_CLIF_PROJECT.md` | 3 `adt` rows removed |
+
+**Status:** dropping the zero-length stays was requested on 2026-12-03. Keeping the three hospitalizations and their destination rows was adopted while implementing it, and is open to review.
+
+### 23. Zero-length ADT stays
+
+**Why:** the [CLIF 2.1 ETL guide](https://clif-icu.com/etl-guide/etl-guide-2.1.0)'s steps for `adt` say "Remove zero-duration stays: Filter out records where `in_dttm == out_dttm`" (step 4a). Its checks require `out_dttm > in_dttm` for all records, and no duplicates of the composite key (`hospitalization_id`, `in_dttm`). In `admissions.csv`, three admissions have `dischargedat` equal to `admittedat`: 557, 4333 and 15814, all `IC` episodes. Their ICU rows failed both checks. clifpy 2.1.0's validator reported 3 rows where `in_dttm` is not strictly before `out_dttm`, and 2 duplicate keys: 557 and 15814 were discharged to VU wards (MICV and SCCH), so their destination rows started at the same instant.
+
+**What:** the ADT transformer drops ICU/MC episode records whose `out_dttm` equals `in_dttm`. Destination records have a null `out_dttm` and are not affected. Short stays are kept; the shortest remaining ones are three 1-minute stays.
+
+**Kept:**
+
+- The three `hospitalization` rows, unchanged. The guide's check for that table is `discharge_dttm ≥ admission_dttm`, so a zero-length hospitalization is allowed.
+- The destination rows of 557 and 15814 (`stepdown`, `VU afdeling MICV` and `VU afdeling SCCH`), which start at the recorded discharge time. Admission 4333 ended in death (`Overleden`), so it has no destination row and now has no ADT row at all.
+- The clinical data of the three admissions: 1,864 rows in 9 tables, including 789 vitals, 740 labs and 82 `respiratory_support` rows. Their vitals continue for 48 (557), 46 (4333) and 20 hours (15814) after admission, so the recorded discharge times are probably wrong, rather than the stays empty. See [Known issues](#known-issues-not-addressed).
+
+**Alternatives considered:**
+
+- Dropping the three hospitalizations from every table: the guide's rule applies to ADT records, and this would discard 1,864 rows of clinical data.
+- Replacing the discharge time with the last charted time: the source does not record when these stays ended, and the times it does record conflict; for 4333, 86 vitals are charted after the recorded time of death.
+- Dropping the two destination rows as well: they are not zero-duration, and the source records the destination.
+
+**Effect:** `adt` has 42,295 rows instead of 42,298. 19,067 of them are ICU rows with `location_type` `general_icu` (19,070 before). All other rows are unchanged, including the 19,192 destination rows.
+
+### Verification
+
+- `adt` was rebuilt on the full dataset. The old and new outputs differ by exactly the three zero-length ICU rows, comparing all columns and treating both as multisets.
+- No row has `out_dttm` at or before `in_dttm`, and (`hospitalization_id`, `in_dttm`) is unique.
+- clifpy 2.1.0's validator no longer reports the chronological-order violation or the duplicate composite keys. Its other 6 findings are unchanged: missing `out_dttm` (the open-ended destination rows), mCIDE coverage gaps, and category distribution shifts.
+- clifpy's encounter stitching still links the 23,106 hospitalizations into 22,742 encounter blocks, and 4333 keeps its own block.
+- No other table was rebuilt: `hospitalization` and the clinical tables do not read the ADT output.
+
 ## Known issues not addressed
 
 These were identified in the reviews above and deliberately left for a later decision:
@@ -413,9 +449,9 @@ These were identified in the reviews above and deliberately left for a later dec
   - **Medication categories with no CLIF 2.1 equivalent:** `flucloxacillin` (item 7227, 12,072 intermittent rows); CLIF lists cloxacillin, dicloxacillin, oxacillin and nafcillin, but not flucloxacillin. `naloxone` (item 7212, 156 intermittent rows) is a category in CLIF 3.0 but not in 2.1. `alteplase` (item 6963, 99 continuous rows) is a 2.1 category for intermittent medications only.
   - **Code formats:** `diagnosis_code_format` is `AMSTERDAM_APACHE`, where CLIF 2.1 allows only `ICD10CM` and `ICD9CM`. `procedure_code_format` is `SNOMED` for 203 of the 206 procedure concepts and `ICD9` for 2 (see [fix 15](#15-procedure-codes)), where CLIF 2.1 allows only `CPT`, `ICD10PCS` and `HCPCS`. The source has no ICD, CPT or HCPCS codes of its own. The procedure codes come from AMSTEL's mapping, which assigns no CPT or ICD-10-PCS codes; its one HCPCS code is already a permitted format.
   - **`hospitalization.age_at_admission`** is a decimal (age-group midpoints such as 28.5, and 80 for `80+`), where CLIF 2.1 specifies an integer.
-  - **Zero-length ICU episodes:** 3 ICU rows in `adt` have `out_dttm` equal to `in_dttm`. For 2 of them, the post-ICU destination row starts at the same instant, so the key (`hospitalization_id`, `in_dttm`) repeats. The CLIF 2.1 ETL guidance says to drop zero-duration stays.
   - **Open-ended destination rows:** the 19,192 post-ICU destination rows in `adt` have a null `out_dttm`. This is by design (see the [guide](GUIDE_FOR_CLIF_PROJECT.md#adt-is-icumc-centered)); CLIF 2.1 lists `out_dttm` as required but does not say whether it may be null.
   - **`output`** has no CLIF 2.1 schema in clifpy, so it was not checked.
+- **Zero-length admissions:** admissions 557, 4333 and 15814 have `discharge_dttm` equal to `admission_dttm` in `hospitalization`, although their vitals continue for 20 to 48 hours. Their zero-length ICU rows were dropped from `adt` ([fix 23](#23-zero-length-adt-stays)). As a result, 4333 has no ADT row, and a join on ADT times places the ICU data of 557 and 15814 in their stepdown destination rows. Whether to estimate their discharge times has not been decided.
 - **NICE registry items in GCS totals:** the six NICE registry items (19635–19640, 227,931 rows, mostly entered by physicians) are mapped as GCS components alongside the bedside items, as in `gcs.sql`. Where a registry item and a bedside item disagree at the same timestamp, the `gcs.sql` precedence keeps the registry item about 90% of the time ([fix 20](#20-gcs-and-bps-totals)). Whether registry entries should feed `gcs_total`, or appear as component rows at all, has not been decided.
 - **Memory:** `vitals` holds about 13 GiB in memory before it is written. Run it separately on machines with 24 GiB of RAM or less.
 - **Deprecated Polars APIs:** `replace(..., default=)` and `collect(streaming=True)` work on the locked Polars 1.39.3 but print deprecation warnings.

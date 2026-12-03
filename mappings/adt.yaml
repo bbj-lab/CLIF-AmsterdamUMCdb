@@ -12,6 +12,8 @@ description: >
   Maps AmsterdamUMCdb admissions.csv to CLIF ADT table.
   Creates ICU location records from admission location, plus
   destination ward records for intra-hospital transfers.
+  ICU/MC records with in_dttm equal to out_dttm are dropped, as the CLIF
+  ETL guide requires (ADT, step 4a); see CHANGES.md, fix 23.
 
 source:
   table: "admissions.csv"
