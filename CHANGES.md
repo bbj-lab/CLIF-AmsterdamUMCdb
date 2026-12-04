@@ -7,11 +7,16 @@ of the AmsterdamUMCdb - version Rembrandt → CLIF 2.1 pipeline, the
 [deterministic tie-breaks of 2026-12-03](#2026-12-03-deterministic-tie-breaks),
 the
 [removal of zero-length ADT stays on 2026-12-03](#2026-12-03-zero-length-adt-stays),
+the [formatting and lint fixes of 2026-12-03](#2026-12-03-formatting-and-lint),
 and the
-[formatting and lint fixes of 2026-12-03](#2026-12-03-formatting-and-lint). Each
-entry gives what changed, why, and the effect on the outputs. Evidence figures
-were measured on the full AmsterdamUMCdb - version Rembrandt dataset unless
-stated otherwise.
+[switch to tombi for TOML formatting on 2026-12-04](#2026-12-04-toml-formatting-with-tombi).
+Each entry gives what changed, why, and the effect on the outputs. Evidence
+figures were measured on the full AmsterdamUMCdb - version Rembrandt dataset
+unless stated otherwise.
+
+[DECISIONS.md](DECISIONS.md) ranks the decisions recorded here by their effect on
+the outputs, together with the questions still open. When an entry here changes a
+decision, update DECISIONS.md as well.
 
 ## Summary
 
@@ -838,6 +843,49 @@ to restore the aligned layout of the inline YAML lists with `# prettier-ignore`.
 - `_has_mft` is a Boolean column (`.any()` per timestamp, null after the left
   join), so both conditions are true, false or null for the same rows. On
   synthetic data with all three cases, Polars 1.39.3 gave identical output.
+- The pipeline was not rerun.
+
+## 2026-12-04: TOML formatting with tombi
+
+|   # | Change                                     | Files                                                                                  | Output tables affected |
+| --: | ------------------------------------------ | -------------------------------------------------------------------------------------- | ---------------------- |
+|  25 | TOML formatted with tombi instead of taplo | `pyproject.toml`, `.prettierrc.toml`, `.vscode/settings.json`, `.taplo.toml` (removed) | none                   |
+
+**Status:** requested on 2026-12-04. Sorting the `[project]` keys alphabetically
+was chosen while implementing it, and is open to review.
+
+### 25. TOML formatting with tombi
+
+**Why:** the lab's cocoa, cotorra, CLIF-preprocessing and CLIF-eICU repositories
+format TOML with [tombi](https://github.com/tombi-toml/tombi), and this
+repository now uses the same settings.
+
+**What:**
+
+- `.taplo.toml` was removed, and tombi's settings went into `[tool.tombi]` in
+  `pyproject.toml`: keys and sub-tables indented by 4 spaces, `=` signs aligned,
+  a space inside array brackets, LF line endings and 80 columns. Schemas are off
+  (`[tool.tombi.schema]`), so tombi neither checks `pyproject.toml` against a
+  schema nor reorders its keys.
+- `.vscode/settings.json` formats TOML with tombi's VS Code extension
+  (`tombi-toml.tombi`) instead of Even Better TOML. `tombi format`, on PyPI, does
+  the same from the command line.
+- tombi reformatted both TOML files. The `[project]` table of `pyproject.toml` is
+  now indented and aligned like the `[tool.ruff]` tables, and `.prettierrc.toml`
+  has a blank line before each `[overrides.options]` table. The `[project]` keys
+  were also sorted alphabetically by hand, as `.taplo.toml`'s `reorder_keys`
+  asked; tombi leaves key order alone.
+
+**Effect:** none on the outputs.
+
+### Verification
+
+- Both files load to the same data with Python's `tomllib`, apart from the new
+  `[tool.tombi]` table, and the dependency list keeps its order.
+- tombi 1.11.4, the version in the VS Code extension, finds nothing to change
+  (`tombi format --check`) and nothing to report (`tombi lint`). Prettier 3.7.4
+  still reads its settings from `.prettierrc.toml`.
+- `uv lock --check` passes.
 - The pipeline was not rerun.
 
 ## Known issues not addressed

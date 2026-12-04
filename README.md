@@ -34,8 +34,9 @@ Before changing the ETL or interpreting its output, read
 [GUIDE_FOR_CLIF_PROJECT.md](GUIDE_FOR_CLIF_PROJECT.md). The per-table YAML files
 in `mappings/` document every source column, value map, and English translation,
 and [CHANGES.md](CHANGES.md) records changes to the mappings and the reasons for
-them. `patient_procedures` also uses a third-party mapping in `ref/AMSTEL/` and a
-code crosswalk built from the OMOP vocabulary (see
+them. [DECISIONS.md](DECISIONS.md) ranks the decisions that most affect the
+outputs, including those still open. `patient_procedures` also uses a third-party
+mapping in `ref/AMSTEL/` and a code crosswalk built from the OMOP vocabulary (see
 [Procedure Codes](#procedure-codes)).
 
 ## Prerequisites

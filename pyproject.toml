@@ -1,17 +1,17 @@
 [project]
-name = "clif-amsterdamumcdb"
-version = "0.1.0"
-description = "ELT pipeline to convert AmsterdamUMCdb v1.0.2 to CLIF v2.1 format"
-readme = "README.md"
-requires-python = ">=3.12"
-dependencies = [
-    "marimo>=0.21.1",
-    "pandas>=3.0.1",
-    "plotly>=6.6.0",
-    "polars>=1.39.3",
-    "pyarrow>=23.0.1",
-    "pyyaml>=6.0",
-]
+    dependencies    = [
+        "marimo>=0.21.1",
+        "pandas>=3.0.1",
+        "plotly>=6.6.0",
+        "polars>=1.39.3",
+        "pyarrow>=23.0.1",
+        "pyyaml>=6.0",
+    ]
+    description     = "ELT pipeline to convert AmsterdamUMCdb v1.0.2 to CLIF v2.1 format"
+    name            = "clif-amsterdamumcdb"
+    readme          = "README.md"
+    requires-python = ">=3.12"
+    version         = "0.1.0"
 
 [tool.ruff]
     extend-exclude = [ "*.md" ]
@@ -31,3 +31,15 @@ dependencies = [
         [tool.ruff.lint.isort]
             known-first-party       = [ "cocoa", "cotorra" ]
             split-on-trailing-comma = false
+
+[tool.tombi.format.rules]
+    array-bracket-space-width       = 1
+    indent-sub-tables               = true
+    indent-table-key-value-pairs    = true
+    indent-width                    = 4
+    key-value-equals-sign-alignment = true
+    line-ending                     = "lf"
+    line-width                      = 80
+
+[tool.tombi.schema]
+    enabled = false
